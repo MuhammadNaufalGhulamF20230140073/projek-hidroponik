@@ -27,7 +27,7 @@
 // ============================================================================
 // 1. PENGATURAN WIFI & URL API VERCEL
 // ============================================================================
-// Kredensial WiFi disimpan di secrets.h (TIDAK di-commit ke Git).
+// Kredensial WiFi & kunci alat (DEVICE_API_KEY) disimpan di secrets.h (TIDAK di-commit ke Git).
 // Salin secrets.example.h menjadi secrets.h lalu isi nilainya.
 #include "secrets.h"
 
@@ -142,6 +142,7 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
   }
 
   http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Device-Key", DEVICE_API_KEY); // Kunci alat dari secrets.h (perbaikan audit #3)
 
   // Format JSON payload
   String jsonPayload = "{";
@@ -165,6 +166,8 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
     Serial.printf("[HTTP] Sukses (%d): %s\n", httpCode, response.c_str());
     if (httpCode == 200) {
       waktuBalasanTerakhir = millis(); // Server membalas normal (dipakai pengaman putus koneksi)
+    } else if (httpCode == 401) {
+      Serial.println("[KEAMANAN] Kunci alat ditolak server! Cek DEVICE_API_KEY di secrets.h sama dengan di Vercel.");
     }
 
     // 1. Parsing Mode Operasi ('auto' vs 'manual')

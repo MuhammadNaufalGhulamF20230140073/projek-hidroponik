@@ -23,6 +23,31 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-09 · Firmware: kirim kunci alat  —  18 Des 2026
+- Temuan     : #3 (bagian firmware)
+- Izin dari  : user, "Ya, kerjakan"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`, `arduino/esp32_hidroponik/secrets.example.h`
+- Apa yang berubah: Setiap kiriman data menyertakan header `X-Device-Key` berisi `DEVICE_API_KEY` dari `secrets.h`. Jika server membalas 401, Serial Monitor menampilkan peringatan kunci ditolak (pompa manual tetap mati sendiri dalam 30 detik karena pengaman CP-02).
+- Cara dicek : **Belum di-compile** (arduino-cli tidak ada). User perlu Verify di Arduino IDE.
+- Commit     : commit "feat(firmware): CP-09 ..." (lokal)
+- Status push: belum
+
+### CP-08 · Backend: kunci alat ESP32 + validasi data sensor  —  18 Des 2026
+- Temuan     : #3 (bagian backend), sisa #14
+- Izin dari  : user, "Ya, kerjakan"
+- File diubah: `src/lib/security/auth.ts` (+`checkDevice`), `src/lib/security/validate.ts` (+`parseSensorInput`, `parseHistoryLimit`), `src/app/api/sensor/route.ts`, `src/app/api/history/route.ts`, `.env.example`
+- Apa yang berubah: `POST /api/sensor` mengecek kunci alat (`X-Device-Key` = `DEVICE_API_KEY`). Masa transisi: `DEVICE_KEY_REQUIRED=false` → tanpa kunci diterima, kunci salah ditolak; `true` → kunci wajib. Data sensor divalidasi (ADC bulat 0–4095, tegangan 0–5 V, PPM 0–10000), maks 90 kiriman/menit per IP. Error internal `/api/sensor` & `/api/history` tidak lagi dikirim ke browser. Batas waktu manual di sisi server dari branch backup sengaja TIDAK dipakai (bentrok dengan aturan 10 menit di firmware).
+- Cara dicek : `tsc` + lint 0 masalah. `curl`: tanpa kunci (transisi) 200, kunci salah 401, kunci benar 200, ADC 99999 → 400, PPM teks → 400, JSON rusak → 400, `history?limit=abc` → 400, `limit=5` → 5 data, GET publik 200, kiriman ke-91/menit → 429. Uji fungsi di scratchpad untuk mode wajib: tanpa kunci ditolak, kunci salah ditolak, kunci benar diterima, `DEVICE_API_KEY` kosong ditolak. Dashboard tetap normal.
+- 📋 Urutan deploy:
+  1. Vercel: `DEVICE_API_KEY` = nilai yang **sama persis** dengan `secrets.h`, `DEVICE_KEY_REQUIRED=false` → deploy.
+  2. Upload firmware CP-09 ke ESP32.
+  3. Pastikan dashboard "ALAT TERHUBUNG".
+  4. Vercel: `DEVICE_KEY_REQUIRED=true` → **redeploy**.
+- Commit     : commit "feat(security): CP-08 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-07 · Web: mode pelihat & login admin  —  18 Des 2026
 - Temuan     : #2 (bagian frontend)
 - Izin dari  : user, "ya kerjakan" (tampilan: terkunci + banner; sesi 12 jam; password bisa dilihat saat diisi)

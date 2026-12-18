@@ -5,6 +5,7 @@
 const char* WIFI_SSID      = "NAMA_WIFI_ANDA";
 const char* WIFI_PASSWORD  = "PASSWORD_WIFI_ANDA";
 
-// Kunci alat (belum dipakai firmware; disiapkan untuk perbaikan #3).
-// Nantinya harus sama persis dengan DEVICE_API_KEY di Environment Variables Vercel.
+// Kunci alat: dikirim sebagai header X-Device-Key ke server (perbaikan audit #3).
+// Harus SAMA PERSIS dengan DEVICE_API_KEY di Vercel → Settings → Environment Variables.
+// Pakai teks acak panjang (min. 32 karakter).
 const char* DEVICE_API_KEY = "ISI_DENGAN_KUNCI_ACAK_PANJANG";
