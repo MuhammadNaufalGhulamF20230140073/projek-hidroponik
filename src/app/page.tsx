@@ -848,7 +848,7 @@ export default function DashboardPage() {
         )}
 
         {/* Konten Utama */}
-        <div className="p-3 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-5 max-w-5xl w-full mx-auto">
+        <div className="w-full max-w-7xl mx-auto p-3 sm:p-5 lg:px-8 lg:py-7 space-y-3.5 sm:space-y-5 lg:space-y-6">
           {/* TAB 1: TELEMETRY OVERVIEW */}
           {activeTab === 'dashboard' && (
             <>
@@ -869,9 +869,9 @@ export default function DashboardPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
-                {/* Kartu 1: Kadar Nutrisi Air */}
-                <div className="rounded-2xl border border-zinc-300 bg-white p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+              <div className="grid grid-cols-12 gap-3.5 sm:gap-5 lg:gap-6">
+                {/* Kartu 1: Kadar Nutrisi Air (desktop lebar: 7 dari 12 kolom) */}
+                <div className="col-span-12 xl:col-span-7 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
                     <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
                       <Droplets className="h-4 w-4 text-emerald-700" />
@@ -936,8 +936,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {/* Kartu 2: Sinyal Listrik Sensor & Suhu Air */}
-                <div className="rounded-2xl border border-zinc-300 bg-white p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+                {/* Kartu 2: Sinyal Listrik Sensor & Suhu Air (desktop lebar: 5 dari 12 kolom) */}
+                <div className="col-span-12 xl:col-span-5 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
                     <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
                       <Cpu className="h-4 w-4 shrink-0 text-sky-800" />
@@ -971,7 +971,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Kartu 3: Grafik Perjalanan Nutrisi Air */}
-              <div className="rounded-2xl border border-zinc-300 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
+              <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
                 <div className="mb-3 sm:mb-4">
                   <h2 className="font-mono text-xs font-black tracking-wider text-zinc-950 uppercase">
                     GRAFIK PERJALANAN NUTRISI AIR

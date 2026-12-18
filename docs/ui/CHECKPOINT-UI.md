@@ -22,6 +22,6 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 | UI-05 | [x] | **B** Drawer jadi menu sekunder |
 | UI-06 | [x] | **C** Tab segmented tablet |
 | UI-07 | [x] | Sidebar tetap desktop |
-| UI-08 | [ ] | Dashboard grid 12 kolom |
+| UI-08 | [x] | Dashboard grid 12 kolom |
 | UI-09 | [ ] | Desktop Pompa & Riwayat |
 | UI-10 | [ ] | Pemeriksaan akhir semua ukuran + semua pop-up |

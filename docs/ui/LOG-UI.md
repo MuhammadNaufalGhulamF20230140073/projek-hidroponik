@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-08 · Dashboard grid 12 kolom — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/app/page.tsx`
+- Apa yang berubah: Lebar konten maksimal naik dari max-w-5xl ke max-w-7xl dengan jarak tepi desktop lebih lega. Kartu dashboard memakai grid 12 kolom: di layar ≥ 1280px kartu TDS 7 kolom + kartu sensor 5 kolom, grafik selebar konten; di bawah itu kartu ditumpuk (di 1024px berdampingan terlalu sempit). Garis tepi kartu dibuat lebih halus.
+- Cara dicek : lint 0 error, tsc lolos; dilihat 1024px & 1440px, tidak ada scroll ke samping
+- Status push: belum
+
 ### UI-07 · Sidebar tetap desktop — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/layout/DesktopSidebar.tsx` (baru), `src/app/page.tsx`
