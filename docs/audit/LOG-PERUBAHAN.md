@@ -23,6 +23,19 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-28 · Database error tampil sebagai "server bermasalah", bukan "alat offline"  —  18 Des 2026
+- Temuan     : R4 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R4" → "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts`, `src/app/page.tsx`, `src/components/Sidebar.tsx`, `src/components/control/PumpControlPanel.tsx`
+- Apa yang berubah:
+  - Backend: `getLatestSensorLog` dan `getSensorLogs` tidak lagi menyembunyikan error database (dulu dianggap "belum ada data"); `/api/sensor` dan `/api/history` membalas 500 dengan pesan umum. `GET /api/sensor` membaca pengaturan pompa lebih dulu agar tabel dibuat sendiri di database yang masih kosong.
+  - Frontend: jika `/api/sensor` gagal, header menampilkan "SERVER BERMASALAH" (kuning, klik = coba lagi), muncul banner dengan tombol Coba Lagi, dan pop-up / banner "alat offline, periksa alat fisik" serta tulisan "Alat Terputus" di sidebar tidak ditampilkan. Kontrol pompa tetap terkunci. Angka dan riwayat terakhir tetap tampil.
+- Cara dicek : `tsc` bersih; lint `src` 0 error; `next build` lolos; `npm test` 16 lulus. Di browser (server uji `next start` port 3107, mode simulasi, balasan 500 palsu untuk `/api/sensor` & `/api/history`): banner + "Server Bermasalah" muncul, tab Pengaturan Pompa tanpa pop-up/banner offline, angka terakhir tetap; setelah server normal banner hilang. Belum dicoba dengan error database asli.
+- Commit     : commit "fix(ui): CP-28 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-27 · Header anti-clickjacking dan tanpa X-Powered-By  —  18 Des 2026
 - Temuan     : R3 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R3" → "Ya, commit lokal"

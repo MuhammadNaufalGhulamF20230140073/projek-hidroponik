@@ -225,18 +225,15 @@ export async function getLatestSensorLog(): Promise<SensorLog | null> {
     return mockDB.logs[mockDB.logs.length - 1] || null;
   }
 
-  try {
-    const rows = await executeQuery<SensorLog>(
-      `SELECT id, created_at, adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa
-       FROM sensor_logs
-       ORDER BY created_at DESC
-       LIMIT 1`
-    );
-    return rows[0] || null;
-  } catch (error) {
-    console.warn('Gagal membaca latest log:', error);
-    return null;
-  }
+  // Error database TIDAK disembunyikan (perbaikan audit ulang R4): dulu dianggap "belum ada data",
+  // sehingga web menampilkan "alat offline" padahal yang bermasalah database.
+  const rows = await executeQuery<SensorLog>(
+    `SELECT id, created_at, adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa
+     FROM sensor_logs
+     ORDER BY created_at DESC
+     LIMIT 1`
+  );
+  return rows[0] || null;
 }
 
 /**
@@ -247,19 +244,15 @@ export async function getSensorLogs(limit = 30): Promise<SensorLog[]> {
     return mockDB.logs.slice(-limit).reverse();
   }
 
-  try {
-    const rows = await executeQuery<SensorLog>(
-      `SELECT id, created_at, adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa
-       FROM sensor_logs
-       ORDER BY created_at DESC
-       LIMIT $1`,
-      [limit]
-    );
-    return rows; // Mengembalikan urutan terbaru ke yang lama (Newest First)
-  } catch (error) {
-    console.warn('Gagal membaca history log:', error);
-    return [];
-  }
+  // Error database TIDAK disembunyikan (R4): dulu dikembalikan [] sehingga riwayat tampak kosong.
+  const rows = await executeQuery<SensorLog>(
+    `SELECT id, created_at, adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa
+     FROM sensor_logs
+     ORDER BY created_at DESC
+     LIMIT $1`,
+    [limit]
+  );
+  return rows; // Mengembalikan urutan terbaru ke yang lama (Newest First)
 }
 
 /**

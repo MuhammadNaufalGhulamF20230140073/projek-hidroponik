@@ -35,6 +35,9 @@ interface CooldownInfo {
 
 const LOGO_SRC = '/Bagas%20Hidrponik.jpg';
 
+const SERVER_PROBLEM_MESSAGE =
+  'Server / database sedang bermasalah, jadi status alat belum bisa dipastikan. Coba lagi beberapa saat.';
+
 function formatShortTimestamp(tsRaw: unknown): string {
   if (!tsRaw) return '-';
   const parsed = new Date(String(tsRaw));
@@ -144,6 +147,9 @@ export default function DashboardPage() {
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   // State untuk Toast Notifikasi "Device Sudah Normal" saat koneksi pulih
   const [showDeviceNormalToast, setShowDeviceNormalToast] = useState(false);
+  // true jika server/database gagal dibaca (perbaikan audit ulang R4). Status alat tidak diketahui,
+  // jadi web TIDAK menampilkan "alat offline, periksa alat fisik" — yang bermasalah server-nya.
+  const [serverProblem, setServerProblem] = useState(false);
   const prevIsOnlineRef = useRef(false);
   const isFirstMountRef = useRef(true);
 
@@ -230,6 +236,8 @@ export default function DashboardPage() {
 
       const isRecentlyUpdated = Date.now() - lastControlUpdateRef.current < 3500;
 
+      setServerProblem(!sensorData?.success);
+
       if (sensorData?.success) {
         deviceOnline = Boolean(sensorData.is_online);
         seenSeconds =
@@ -312,6 +320,8 @@ export default function DashboardPage() {
         )
       );
     } catch {
+      // Server tidak bisa dihubungi sama sekali (internet pengguna / server mati)
+      setServerProblem(true);
       setTelemetry((prev) => ({
         ...prev,
         isOnline: false,
@@ -446,6 +456,7 @@ export default function DashboardPage() {
       params.state === false &&
       Object.keys(params).every((key) => key === 'mode' || key === 'state');
     if (!telemetry.isOnline && !isSafetyOffAction) {
+      if (serverProblem) throw new Error(SERVER_PROBLEM_MESSAGE);
       setShowOfflineModal(true);
       throw new Error('Alat fisik hidroponik tidak terhubung (offline). Tolong periksa alat fisik.');
     }
@@ -555,7 +566,7 @@ export default function DashboardPage() {
     // 2. Jika user masuk ke tab kontrol tapi alat fisik offline, kunci fitur dan munculkan pop-up
     if (tab === 'control' && !telemetry.isOnline) {
       setActiveTab('control');
-      setShowOfflineModal(true);
+      if (!serverProblem) setShowOfflineModal(true);
       return;
     }
 
@@ -739,6 +750,7 @@ export default function DashboardPage() {
         activeTab={activeTab}
         setActiveTab={handleSelectTab}
         isOnline={telemetry.isOnline}
+        serverProblem={serverProblem}
       />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-8 sm:pb-12">
@@ -812,20 +824,29 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => {
-                if (!telemetry.isOnline) setShowOfflineModal(true);
+                if (serverProblem) syncAllData(true);
+                else if (!telemetry.isOnline) setShowOfflineModal(true);
               }}
-              title={telemetry.isOnline ? 'Alat fisik ESP32 terhubung aktif' : 'Alat terputus. Klik untuk panduan periksa alat fisik'}
+              title={
+                serverProblem
+                  ? 'Server/database gagal dibaca. Klik untuk mencoba lagi'
+                  : telemetry.isOnline ? 'Alat fisik ESP32 terhubung aktif' : 'Alat terputus. Klik untuk panduan periksa alat fisik'
+              }
               className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg border text-[10px] sm:text-xs font-mono font-bold transition cursor-pointer ${
-                telemetry.isOnline 
-                  ? 'bg-emerald-50 text-emerald-900 border-emerald-300' 
-                  : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100 ring-2 ring-rose-400/30 active:scale-95'
+                serverProblem
+                  ? 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100 active:scale-95'
+                  : telemetry.isOnline
+                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                    : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100 ring-2 ring-rose-400/30 active:scale-95'
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${
-                telemetry.isOnline ? 'bg-emerald-600 animate-pulse' : 'bg-rose-600'
+                serverProblem ? 'bg-amber-500' : telemetry.isOnline ? 'bg-emerald-600 animate-pulse' : 'bg-rose-600'
               }`} />
-              <span className="hidden sm:inline">{telemetry.isOnline ? 'ALAT TERHUBUNG' : 'TERPUTUS (CEK FISIK)'}</span>
-              <span className="sm:hidden">{telemetry.isOnline ? 'ONLINE' : 'OFFLINE'}</span>
+              <span className="hidden sm:inline">
+                {serverProblem ? 'SERVER BERMASALAH' : telemetry.isOnline ? 'ALAT TERHUBUNG' : 'TERPUTUS (CEK FISIK)'}
+              </span>
+              <span className="sm:hidden">{serverProblem ? 'SERVER' : telemetry.isOnline ? 'ONLINE' : 'OFFLINE'}</span>
             </button>
 
             {/* Tombol Masuk / Keluar Admin (pelihat → admin) */}
@@ -858,6 +879,23 @@ export default function DashboardPage() {
             </button>
           </div>
         </header>
+
+        {/* Banner Server/Database Bermasalah (perbaikan audit ulang R4) */}
+        {serverProblem && (
+          <div role="alert" className="px-3 sm:px-6 py-2 text-xs font-mono font-bold flex flex-wrap items-center justify-between gap-2 border-b shadow-2xs bg-amber-50 text-amber-950 border-amber-300">
+            <span className="min-w-0">
+              ⚠️ SERVER / DATABASE BERMASALAH — data terbaru tidak bisa dibaca. Ini belum tentu berarti alat mati;
+              angka &amp; riwayat yang tampil adalah data terakhir yang berhasil dibaca.
+            </span>
+            <button
+              onClick={() => syncAllData(true)}
+              disabled={isRefreshing}
+              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold cursor-pointer shadow-xs transition disabled:opacity-60 shrink-0"
+            >
+              {isRefreshing ? 'Mencoba...' : 'Coba Lagi'}
+            </button>
+          </div>
+        )}
 
         {/* Banner Peringatan jika Sedang Berada di Luar Tab Kontrol dalam Mode Manual */}
         {isManualMode && (
@@ -1038,7 +1076,11 @@ export default function DashboardPage() {
                 pumpStoppedByDevice={pumpStoppedByDevice}
                 cooldownInfo={cooldown}
                 isOnline={telemetry.isOnline}
-                onTriggerOfflineModal={() => setShowOfflineModal(true)}
+                serverProblem={serverProblem}
+                onTriggerOfflineModal={() => {
+                  if (serverProblem) alert(SERVER_PROBLEM_MESSAGE);
+                  else setShowOfflineModal(true);
+                }}
                 readOnly={!canEdit}
                 onRequestLogin={() => setShowLoginModal(true)}
                 onUpdateControl={handleUpdateControl}

@@ -9,11 +9,13 @@ interface SidebarProps {
   activeTab: 'dashboard' | 'control' | 'history';
   setActiveTab: (tab: 'dashboard' | 'control' | 'history') => void;
   isOnline?: boolean;
+  /** true = server/database gagal dibaca (R4): status alat tidak diketahui */
+  serverProblem?: boolean;
 }
 
 const LOGO_SRC = '/Bagas Hidrponik.jpg';
 
-export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = true }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = true, serverProblem = false }: SidebarProps) {
   // Tutup menu jika user menekan tombol Escape di keyboard
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -114,7 +116,12 @@ export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = t
         {/* Status Singkat Alat di Dalam Menu */}
         <div className="my-3 px-3 py-2 rounded-xl bg-emerald-950/40 border border-white/10 flex items-center justify-between text-[11px] font-mono">
           <span className="flex items-center gap-1.5 font-bold text-emerald-200">
-            {isOnline ? (
+            {serverProblem ? (
+              <>
+                <WifiOff className="h-3.5 w-3.5 text-amber-400" />
+                Server Bermasalah
+              </>
+            ) : isOnline ? (
               <>
                 <Wifi className="h-3.5 w-3.5 text-emerald-400" />
                 Alat Terhubung
@@ -126,7 +133,7 @@ export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = t
               </>
             )}
           </span>
-          <span className={`inline-block h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`} />
+          <span className={`inline-block h-2 w-2 rounded-full ${serverProblem ? 'bg-amber-400' : isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`} />
         </div>
 
         {/* Label Navigasi */}

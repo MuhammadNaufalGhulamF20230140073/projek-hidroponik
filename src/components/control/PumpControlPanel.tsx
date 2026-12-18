@@ -79,6 +79,8 @@ interface PumpControlPanelProps {
   pumpStoppedByDevice?: boolean;
   cooldownInfo?: CooldownInfo;
   isOnline?: boolean;
+  /** true = server/database gagal dibaca (R4): status alat tidak diketahui, banner "alat offline" disembunyikan */
+  serverProblem?: boolean;
   onTriggerOfflineModal?: () => void;
   /** true = mode pelihat (belum login admin): semua kontrol dikunci */
   readOnly?: boolean;
@@ -104,6 +106,7 @@ export function PumpControlPanel({
   pumpStoppedByDevice = false,
   cooldownInfo,
   isOnline = true,
+  serverProblem = false,
   onTriggerOfflineModal,
   readOnly = false,
   onRequestLogin,
@@ -387,8 +390,9 @@ export function PumpControlPanel({
         </div>
       )}
 
-      {/* Banner Peringatan Menonjol Jika Alat Fisik Offline */}
-      {!isOnline && (
+      {/* Banner Peringatan Menonjol Jika Alat Fisik Offline
+          (tidak tampil saat server bermasalah: halaman sudah menampilkan banner server, R4) */}
+      {!isOnline && !serverProblem && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 font-sans shadow-2xs animate-in fade-in duration-200">
           <div className="flex items-start gap-2.5">
             <div className="p-2 rounded-lg bg-rose-100 text-rose-700 shrink-0 mt-0.5">

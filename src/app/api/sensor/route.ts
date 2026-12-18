@@ -12,8 +12,10 @@ import { getCooldownSettings, getCooldownStatus, planCooldownOnReport } from '@/
  */
 export async function GET() {
   try {
-    const latest = await getLatestSensorLog();
+    // getSystemControl lebih dulu: ia membuat tabel sendiri bila database masih kosong,
+    // sehingga getLatestSensorLog (yang kini melempar error, R4) tidak gagal terus di database baru.
     const control = await getSystemControl();
+    const latest = await getLatestSensorLog();
 
     // 1. Server-side heartbeat detection
     const nowServer = Date.now();
