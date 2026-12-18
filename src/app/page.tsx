@@ -744,7 +744,7 @@ export default function DashboardPage() {
             {/* Logo Brand */}
             <img
               src={LOGO_SRC}
-              alt="Logo Bagas Hidroponik"
+              alt="Logo Bagasi Hidroponik"
               className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover border border-zinc-300 shadow-2xs shrink-0"
             />
 
@@ -752,7 +752,7 @@ export default function DashboardPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 truncate">
                 <span className="font-extrabold text-xs sm:text-sm text-zinc-950 truncate">
-                  Bagas Hidroponik
+                  Bagasi Hidroponik
                 </span>
                 <span className="text-zinc-300 hidden sm:inline font-bold">|</span>
                 <span className="hidden sm:inline-block text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 truncate">

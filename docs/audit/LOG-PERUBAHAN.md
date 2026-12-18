@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-15 · Nama mitra jadi "Bagasi Hidroponik"  —  18 Des 2026
+- Temuan     : — (permintaan tambahan user, bukan temuan audit)
+- Izin dari  : user, "nama mitra ... harusnya Bagasi Hidroponik, ya lanjut kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/app/page.tsx`, `src/components/Sidebar.tsx`, `src/app/layout.tsx`
+- Apa yang berubah: Teks "Bagas Hidroponik" diganti "Bagasi Hidroponik" di semua tempat yang terlihat: kiri atas samping tombol MENU, sidebar, footer sidebar, teks alt logo, dan judul tab browser. Nama file gambar logo (`Bagas Hidrponik.jpg`) tidak diubah.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya. Di browser (dev server lokal), header menampilkan "Bagasi Hidroponik" dan judul tab "Bagasi Hidroponik - Pemantauan Nutrisi & Pompa Otomatis".
+- Commit     : commit "feat(ui): CP-15 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-14 · Dashboard tanpa angka & log palsu  —  18 Des 2026
 - Temuan     : #11
 - Izin dari  : user, "ya lanjut kerjakan" lalu "Ya, commit lokal"

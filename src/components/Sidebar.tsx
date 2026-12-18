@@ -89,12 +89,12 @@ export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = t
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={LOGO_SRC}
-              alt="Logo Bagas Hidroponik"
+              alt="Logo Bagasi Hidroponik"
               className="h-10 w-10 rounded-xl object-cover border border-white/30 bg-white/10 shrink-0 shadow-xs"
             />
             <div className="min-w-0">
               <h2 className="font-extrabold text-sm tracking-wide text-white truncate">
-                Bagas Hidroponik
+                Bagasi Hidroponik
               </h2>
               <p className="text-[10px] font-medium text-emerald-200 truncate">
                 Sistem Cerdas Nutrisi Tanaman
@@ -176,7 +176,7 @@ export function Sidebar({ isOpen, onClose, activeTab, setActiveTab, isOnline = t
 
         {/* Footer Pop-up */}
         <div className="pt-4 border-t border-white/15 text-center text-[10px] text-emerald-200/80 font-medium">
-          &copy; 2026 Bagas Hidroponik &bull; IoT Dashboard
+          &copy; 2026 Bagasi Hidroponik &bull; IoT Dashboard
         </div>
       </aside>
     </div>

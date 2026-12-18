@@ -51,6 +51,14 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 
 ---
 
+## ➕ Permintaan tambahan (di luar audit)
+
+| Status | Permintaan | Commit |
+|--------|------------|--------|
+| [x] | Nama mitra di kiri atas (dan sidebar, footer, judul tab) jadi "Bagasi Hidroponik" | CP-15 |
+
+---
+
 ## 📌 Catatan
 
 - Perbaikan keamanan lama (login admin, kunci alat, validasi, pompa manual mati otomatis 5 menit) ada di commit `f9a355f`, branch `backup/rafa-dev-sebelum-reset`. Commit itu belum diaudit dan bisa dipakai sebagai bahan untuk nomor 2, 3, 4, 6, 10, 14, dan 17.
