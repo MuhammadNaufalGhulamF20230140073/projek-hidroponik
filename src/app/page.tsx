@@ -47,9 +47,10 @@ function formatShortTimestamp(tsRaw: unknown): string {
   return `${parsed.getDate()} ${months[parsed.getMonth()]}, ${hh}:${mm}.${ss}`;
 }
 
-function normalizeLogs(rawData: unknown, fallbackLogs: LogItem[]): LogItem[] {
+// Riwayat kosong dari server = tabel kosong (dulu kembali ke log contoh palsu, audit #11)
+function normalizeLogs(rawData: unknown): LogItem[] {
   if (!Array.isArray(rawData) || rawData.length === 0) {
-    return fallbackLogs;
+    return [];
   }
 
   const mapped = rawData.map((row: Record<string, unknown>, idx: number) => {
@@ -180,12 +181,15 @@ export default function DashboardPage() {
   // artinya pengaman ESP32 mematikan pompa (batas 10 menit / koneksi putus / alat baru menyala)
   const [pumpStoppedByDevice, setPumpStoppedByDevice] = useState(false);
 
+  // Angka sensor bernilai 0 sampai data asli pertama datang (hasData = true).
+  // Selama hasData = false, kartu menampilkan "—" (dulu angka contoh 630,5 PPM, audit #11).
   const [telemetry, setTelemetry] = useState({
-    ppmStabil: 630.5,
-    ppmRaw: 635.0,
-    voltage: 1.176,
-    adcRaw: 1450,
-    temperature: 25.0,
+    hasData: false,
+    ppmStabil: 0,
+    ppmRaw: 0,
+    voltage: 0,
+    adcRaw: 0,
+    temperature: 25.0, // suhu acuan kalibrasi (bukan bacaan sensor)
     actualPumpActive: false,
     isOnline: false,
     lastSeenSeconds: 9999,
@@ -206,11 +210,7 @@ export default function DashboardPage() {
     cooldown_minutes: 60,
   });
 
-  const [logs, setLogs] = useState<LogItem[]>([
-    { packet_id: '#5', timestamp: '18 Nov, 20:00.46', adc_raw: 1450, voltage: '1.176 V', ppm_raw: 635.0, ppm_filtered: 630.5, relay: 'MATI', is_active: false },
-    { packet_id: '#4', timestamp: '18 Nov, 19:58.46', adc_raw: 1445, voltage: '1.164 V', ppm_raw: 628.7, ppm_filtered: 622.4, relay: 'MATI', is_active: false },
-    { packet_id: '#3', timestamp: '18 Nov, 19:56.46', adc_raw: 1420, voltage: '1.144 V', ppm_raw: 615.2, ppm_filtered: 612.0, relay: 'MENYALA', is_active: true },
-  ]);
+  const [logs, setLogs] = useState<LogItem[]>([]);
 
   const syncAllData = useCallback(async (showSpinner = false) => {
     if (showSpinner) setIsRefreshing(true);
@@ -264,6 +264,7 @@ export default function DashboardPage() {
 
           setTelemetry((prev) => ({
             ...prev,
+            hasData: prev.hasData || Number.isFinite(parsedPpmStabil),
             ppmStabil: Number.isFinite(parsedPpmStabil) ? parsedPpmStabil : prev.ppmStabil,
             ppmRaw: Number.isFinite(parsedPpmRaw) ? parsedPpmRaw : prev.ppmRaw,
             voltage: Number.isFinite(parsedVoltage) ? parsedVoltage : prev.voltage,
@@ -291,7 +292,7 @@ export default function DashboardPage() {
       }
 
       if (historyData?.success && Array.isArray(historyData.data)) {
-        setLogs((prevLogs) => normalizeLogs(historyData.data, prevLogs));
+        setLogs(normalizeLogs(historyData.data));
       }
 
       // Deteksi pompa manual yang dimatikan pengaman alat.
@@ -482,24 +483,8 @@ export default function DashboardPage() {
           }));
         }
 
-        if (params.state !== undefined) {
-          const now = new Date();
-          const timeString = formatShortTimestamp(now.toISOString());
-
-          const newLogItem: LogItem = {
-            packet_id: `#${logs.length + 1}`,
-            timestamp: timeString,
-            adc_raw: telemetry.adcRaw,
-            voltage: `${telemetry.voltage.toFixed(3)} V`,
-            ppm_raw: telemetry.ppmRaw,
-            ppm_filtered: telemetry.ppmStabil,
-            relay: Boolean(params.state) ? 'MENYALA' : 'MATI',
-            is_active: Boolean(params.state),
-          };
-
-          setLogs((prevLogs) => [newLogItem, ...prevLogs]);
-        }
-
+        // Tidak lagi menambah baris log buatan saat klik ON/OFF (audit #11):
+        // riwayat hanya berisi data asli dari alat, yang muncul sendiri lewat polling.
         return data.control;
       } else {
         setControlState(previousState);
@@ -659,6 +644,8 @@ export default function DashboardPage() {
   };
 
   const rawDelta = (telemetry.ppmStabil - telemetry.ppmRaw).toFixed(1);
+  // Tampilkan "—" untuk angka sensor sebelum data asli pertama datang (audit #11)
+  const showValue = (text: string) => (telemetry.hasData ? text : '—');
 
   return (
     <div className="flex min-h-screen bg-zinc-100 text-zinc-950 font-sans">
@@ -892,14 +879,20 @@ export default function DashboardPage() {
           {activeTab === 'dashboard' && (
             <>
               <div suppressHydrationWarning>
-                <StatusBanner
-                  ppm={telemetry.ppmStabil}
-                  targetMin={controlState.target_ppm_min}
-                  targetMax={controlState.target_ppm_max}
-                  isCooldown={cooldown.is_in_cooldown}
-                  cooldownRemaining={cooldown.remaining_seconds}
-                  cooldownEnabled={cooldown.enabled !== false}
-                />
+                {telemetry.hasData ? (
+                  <StatusBanner
+                    ppm={telemetry.ppmStabil}
+                    targetMin={controlState.target_ppm_min}
+                    targetMax={controlState.target_ppm_max}
+                    isCooldown={cooldown.is_in_cooldown}
+                    cooldownRemaining={cooldown.remaining_seconds}
+                    cooldownEnabled={cooldown.enabled !== false}
+                  />
+                ) : (
+                  <div className="rounded-xl border border-zinc-300 bg-zinc-50 px-4 py-3 text-xs font-mono font-bold text-zinc-800 shadow-xs">
+                    Menunggu data pertama dari alat… Angka sensor akan tampil setelah ESP32 mengirim data.
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
@@ -950,13 +943,13 @@ export default function DashboardPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
                       <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950">
-                        {telemetry.ppmStabil.toFixed(1)}
+                        {showValue(telemetry.ppmStabil.toFixed(1))}
                       </span>
                       <span className="ml-1.5 sm:ml-2 font-mono text-xs sm:text-sm font-bold text-zinc-800">PPM</span>
                     </div>
                     <div className="text-right font-mono text-xs">
                       <span className="text-zinc-700 block text-[10px] font-bold">DATA MENTAH</span>
-                      <span className="font-extrabold text-amber-800">{telemetry.ppmRaw.toFixed(1)} ppm</span>
+                      <span className="font-extrabold text-amber-800">{showValue(`${telemetry.ppmRaw.toFixed(1)} ppm`)}</span>
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-zinc-200 flex flex-col xs:flex-row xs:justify-between gap-1 font-mono text-xs text-zinc-900 font-bold">
@@ -964,7 +957,7 @@ export default function DashboardPage() {
                       STATUS BACAAN: <strong className="text-emerald-700">Stabil (Tersaring)</strong>
                     </span>
                     <span>
-                      SELISIH FILTER: <strong className="text-zinc-950">{rawDelta} ppm</strong>
+                      SELISIH FILTER: <strong className="text-zinc-950">{showValue(`${rawDelta} ppm`)}</strong>
                     </span>
                   </div>
                 </div>
@@ -983,13 +976,13 @@ export default function DashboardPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
                       <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950">
-                        {telemetry.voltage.toFixed(3)}
+                        {showValue(telemetry.voltage.toFixed(3))}
                       </span>
                       <span className="ml-1.5 sm:ml-2 font-mono text-xs sm:text-sm font-bold text-zinc-800">VOLT</span>
                     </div>
                     <div className="text-right font-mono text-xs">
                       <span className="text-zinc-700 block text-[10px] font-bold">BACAAN SENSOR</span>
-                      <span className="font-extrabold text-zinc-950">{telemetry.adcRaw} / 4095</span>
+                      <span className="font-extrabold text-zinc-950">{showValue(`${telemetry.adcRaw} / 4095`)}</span>
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-zinc-200 flex flex-col xs:flex-row xs:justify-between gap-1 font-mono text-xs text-zinc-900 font-bold">
@@ -1103,6 +1096,13 @@ export default function DashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-900 text-zinc-100 font-bold">
+                      {logs.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="p-6 text-center text-zinc-400">
+                            Belum ada data dari alat.
+                          </td>
+                        </tr>
+                      )}
                       {logs.map((log, index) => (
                         <tr key={`${log.packet_id}-${index}`} className="hover:bg-zinc-900/50 transition">
                           <td className="p-3 whitespace-nowrap text-white">{log.packet_id}</td>

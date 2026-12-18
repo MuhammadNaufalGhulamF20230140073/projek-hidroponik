@@ -36,7 +36,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 | 8 | [x] | BE | Pindah Manual → Auto dihitung 1 siklus dan bisa mengunci cooldown | `src/app/api/sensor/route.ts:136-138` | CP-11 (belum dicoba di alat asli) |
 | 9 | [x] | BE | Tabel `sensor_logs` terus membesar (~21.600 baris/hari) | `src/lib/db/queries.ts` | CP-12 (simpan 30 hari; ekspor data lama sebelum deploy jika perlu; SQL belum dicoba di DB asli) |
 | 10 | [x] | BE | Koneksi DB bocor (`new Pool()` di setiap query) | `src/lib/db/queries.ts:23` | CP-13 (belum dicoba di DB asli) |
-| 11 | [ ] | FE | Dashboard menampilkan angka palsu (630,5 PPM, log "18 Nov") | `src/app/page.tsx:152-182, 410-426` | |
+| 11 | [x] | FE | Dashboard menampilkan angka palsu (630,5 PPM, log "18 Nov") | `src/app/page.tsx:152-182, 410-426` | CP-14 |
 | 12 | [ ] | FE | Polling boros: 3 request tiap 2–3,5 detik dan tetap jalan saat tab tidak dilihat | `src/app/page.tsx:189-193, 300-307` | |
 | 13 | [ ] | FW | ESP32 tidak memeriksa sertifikat HTTPS (`setInsecure`) | `esp32_hidroponik.ino:118` | |
 | 14 | [~] | BE | Detail error mentah dikirim ke browser; `/api/init-db` terbuka untuk publik | `src/app/api/*`, `src/lib/db/queries.ts:105` | CP-06 (`/api/control`, `/api/init-db` khusus admin) + CP-08 (`/api/sensor`, `/api/history`). Sisa kecil: daftar nama env var di respons `initDatabase` (hanya terlihat admin) |

@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-14 · Dashboard tanpa angka & log palsu  —  18 Des 2026
+- Temuan     : #11
+- Izin dari  : user, "ya lanjut kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/app/page.tsx`
+- Apa yang berubah: Nilai awal contoh (630,5 PPM, 1,176 V, ADC 1450) dihapus; sebelum data asli pertama datang, kartu menampilkan "—" dan banner "Menunggu data pertama dari alat…". 3 log contoh "18 Nov" dihapus; riwayat kosong dari server = tabel kosong dengan baris "Belum ada data dari alat.". Klik ON/OFF tidak lagi menambah baris log buatan ke riwayat. Suhu acuan 25 °C, mode simulasi `mockDB`, dan nilai terakhir saat alat offline tidak berubah.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (0 masalah baru). HTML halaman dari dev server lokal: tidak ada "630.5"/"18 Nov", pesan "Menunggu data pertama" ada. Console browser tanpa error.
+- Batasan  : Tampilan "Belum ada data" di tabel dan klik ON/OFF belum dicoba di browser (dev server milik sesi lain hanya dibaca). Di lokal tanpa database, angka 630,5 tetap muncul setelah halaman memuat karena berasal dari data simulasi server (`mockDB`), bukan dari halaman. Label tetap "SENSOR AKTIF", "Normal & Terkalibrasi", "Stabil (Tersaring)" tidak diubah.
+- Commit     : commit "fix(ui): CP-14 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-13 · Satu Pool koneksi database bersama  —  18 Des 2026
 - Temuan     : #10
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
