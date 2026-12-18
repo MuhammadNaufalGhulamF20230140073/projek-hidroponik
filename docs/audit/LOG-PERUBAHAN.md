@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-39 · Pencatatan uji alat lokal + temuan R15, R16  —  18 Des 2026
+- Temuan     : R15, R16 (baru, dari uji alat); hasil uji di bagian "🔌 Uji alat lokal" CHECKPOINT
+- Izin dari  : user, "Ya, gas uji relay manual" → "Siap, mulai" → "Ya, catat"
+- File diubah: `docs/audit/CHECKPOINT-PERBAIKAN.md`, `docs/audit/LOG-PERUBAHAN.md`
+- Apa yang berubah: Hasil uji di alat ESP32 asli dicatat (koneksi, R11, R12, relay manual, pengaman 30 detik, kunci pengaman: semua lulus; uji TDS/dosing dan 10 menit dilewati). Dua temuan kecil baru: R15 batas login menghitung login sukses, R16 `saved_id` mockDB tetap 101. Tidak ada kode aplikasi yang diubah.
+- Cara dicek : Serial Monitor COM3 dibaca langsung (skrip PowerShell), perintah web lewat `/api/control` sebagai admin uji; user mengonfirmasi pompa mati saat hotspot dimatikan.
+- Di luar git: `secrets.h` WiFi diganti ke hotspot uji dan `SERVER_URL_LOKAL` → IP laptop di hotspot (10.125.143.198).
+- Commit     : commit "docs(audit): CP-39 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-38 · Firmware: saklar uji lokal (HTTP ke laptop)  —  18 Des 2026
 - Temuan     : R13 (audit ulang ke-2)
 - Izin dari  : user, "Ya, usulkan R13" → "Ya, kerjakan R13" → "Ya, commit lokal"

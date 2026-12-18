@@ -83,8 +83,29 @@ Hasil pengecekan: `tsc` 0 error, `npm run lint` 0 error (6 peringatan), `npm tes
 | R12 | [x] | FW+BE | 🔴 ESP32 menyala ulang di tengah cooldown → bisa mulai dosing sebelum balasan server pertama; saat dosing firmware tidak cek cooldown dan server tidak mengunci selama pompa menyala → cooldown terlewati | `esp32_hidroponik.ino:483-503`, `src/lib/cooldown.ts` | CP-37 (usulan A, hanya firmware; belum di-compile; uji cabut-colok listrik di alat) |
 | R13 | [x] | FW | 🟡 Firmware tidak bisa ke web lokal: URL tertanam ke Vercel + HTTPS (`WiFiClientSecure`); `DEVICE_API_KEY` di `secrets.h` beda dengan `.env.local` → server lokal menjawab 401 | `esp32_hidroponik.ino:35, 208-212`, `secrets.h`, `.env.local` | CP-38 (saklar `SERVER_URL_LOKAL`; secrets.h & .env.local disesuaikan di lokal; belum di-compile) |
 | R14 | [ ] | — | 🟡 Vercel production masih kode `main` (35 commit di belakang `rafa/dev`) → uji firmware baru ke Vercel = menguji server lama | `main` vs `rafa/dev` | |
+| R15 | [ ] | BE | 🟢 Batas login admin (5×/15 menit per IP) ikut menghitung login yang **berhasil** → admin yang login berkali-kali / dari beberapa perangkat bisa terkunci 15 menit (ditemukan saat uji alat: login ke-6 → 429) | `src/app/api/auth/login/route.ts:26` | |
+| R16 | [ ] | BE | 🟢 Mode simulasi lokal (mockDB): `saved_id` selalu 101 setelah 100 log (id = jumlah log + 1); hanya di server lokal tanpa database | `src/lib/db/queries.ts:152-161` | |
 
 Catatan kecil (belum dijadikan temuan): saat server lokal baru menyala, dashboard ±15 detik menampilkan "ALAT TERHUBUNG" dengan data contoh 630,5 (seed mockDB); data lokal hilang saat server mati / file diubah (`next dev`); pindah Auto → Manual saat dosing membuat siklus itu tidak terhitung; firmware mengirim `teganganRaw` berisi nilai rata-rata sedangkan `ppmRaw` dari satu bacaan; `npm audit` lengkap: 8 celah di paket pengembangan `@typescript-eslint` (tidak ikut ke server).
+
+### 🔌 Uji alat lokal — 18 Des 2026 (CP-39)
+
+ESP32 asli (COM3) + server lokal `next` port 3000 (mockDB), lewat hotspot HP 2,4 GHz. Firmware `cae3bb3` (mode uji lokal) di-compile & upload dengan arduino-cli bawaan Arduino IDE (core esp32 3.3.4); varian Vercel/HTTPS juga lolos compile.
+
+| Status | Uji | Hasil |
+|--------|-----|-------|
+| [x] | Compile & upload firmware | 73% flash (lokal), 80% (HTTPS); hash terverifikasi |
+| [x] | WiFi + kirim ke server, kunci alat | Terhubung; semua balasan 200 |
+| [x] | R11 sensor tidak terbaca | ADC 0 → 68,5 PPM, pompa OFF, "Dosing Ditahan" |
+| [x] | R12 sinkron setelah menyala | `[SINKRON]` muncul setelah balasan 200 pertama |
+| [x] | Mode Manual ↔ Auto dari web | Diikuti ESP32 ±2–4 detik |
+| [x] | Relay manual ON/OFF | Pin 23 HIGH/LOW ±2 detik setelah tombol web; dikonfirmasi user di alat |
+| [x] | Pengaman 30 detik tanpa balasan | Hotspot dimatikan → pompa OFF tepat ±30 detik setelah balasan 200 terakhir |
+| [x] | Kunci pengaman manual | Setelah tersambung lagi, web masih ON tetapi pompa tetap OFF; OFF→ON dari web membuka kunci |
+| [ ] | Dosing Auto dengan sensor TDS | Dilewati (sudah diuji user di mitra dengan server; selisih ±50 PPM dengan alat ukur mitra — calon kalibrasi offset) |
+| [ ] | Pengaman manual 10 menit | Dilewati |
+
+Status setelah uji: pompa OFF; `secrets.h` masih mode uji lokal + WiFi hotspot uji — sebelum dipasang di mitra, isi WiFi mitra dan hapus `SERVER_URL_LOKAL`, lalu upload ulang.
 
 ---
 
