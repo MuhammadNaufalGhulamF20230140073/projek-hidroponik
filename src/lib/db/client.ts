@@ -1,5 +1,4 @@
 import { sql } from '@vercel/postgres';
-import { neon } from '@neondatabase/serverless';
 
 // Cari connection string dari berbagai kemungkinan nama variabel Vercel / Neon
 export function getDbConnectionString(): string | null {

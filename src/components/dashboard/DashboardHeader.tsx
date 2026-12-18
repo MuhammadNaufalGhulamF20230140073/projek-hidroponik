@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { RefreshCw, Wifi, WifiOff, Database, Activity, Terminal } from 'lucide-react';
+import { RefreshCw, Wifi, WifiOff, Database, Terminal } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 

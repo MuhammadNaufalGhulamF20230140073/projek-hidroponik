@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-21 · schema.sql sesuai skema terbaru + hapus import tak terpakai  —  18 Des 2026
+- Temuan     : #16 (bagian file `.ino` duplikat sudah selesai di CP-01)
+- Izin dari  : user, "Kerjakan #16 saja" lalu "Ya, commit lokal"
+- File diubah: `database/schema.sql`, `src/app/page.tsx`, `src/components/control/ManualSafetyAlertModal.tsx`, `src/components/control/PumpControlPanel.tsx`, `src/components/control/UnsavedChangesModal.tsx`, `src/components/dashboard/DashboardHeader.tsx`, `src/components/dashboard/SensorChart.tsx`, `src/lib/db/client.ts`
+- Apa yang berubah: `schema.sql` disamakan dengan `ensureSchemaUpdated()` (6 kolom cooldown, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` untuk database lama, baris default lengkap). 12 import tak terpakai dihapus (`Badge`, ikon lucide yang tidak dipakai, `neon`). Tidak ada perubahan perilaku.
+- Cara dicek : `tsc` bersih; peringatan lint `no-unused-vars` 13 → 1 (sisa `targetTabName`, parameter); jenis lint lain tidak berubah. `npm test` 16 lulus. Di browser, dashboard dan tab Riwayat tampil normal tanpa error baru.
+- Batasan  : `schema.sql` belum dijalankan di Postgres asli (isinya disalin dari perintah yang sudah dipakai aplikasi). README masih menyebut path firmware lama & `/api/init-db` sebagai GET (tidak dikerjakan, sesuai pilihan user).
+- Commit     : commit "chore: CP-21 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-20 · Sisa waktu cooldown penuh saat "mulai" tidak diterima  —  18 Des 2026
 - Temuan     : 15a (ditemukan lewat test CP-19)
 - Izin dari  : user, "Perbaiki 15a" lalu "Ya, commit lokal"

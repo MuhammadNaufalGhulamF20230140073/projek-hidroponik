@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, Power, Zap, X, ShieldAlert, Loader2 } from 'lucide-react';
+import { Zap, X, ShieldAlert, Loader2 } from 'lucide-react';
 
 interface ManualSafetyAlertModalProps {
   isOpen: boolean;

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, Save, Trash2, X, Loader2 } from 'lucide-react';
+import { AlertCircle, Save, X, Loader2 } from 'lucide-react';
 
 interface UnsavedChangesModalProps {
   isOpen: boolean;

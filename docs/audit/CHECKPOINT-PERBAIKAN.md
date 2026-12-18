@@ -47,7 +47,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 
 | # | Status | Bagian | Temuan | Lokasi | Commit |
 |---|--------|--------|--------|--------|--------|
-| 16 | [ ] | FW/BE | File `.ino` duplikat (identik), `schema.sql` tidak sesuai skema terbaru, import tidak dipakai | `arduino/`, `database/schema.sql` | |
+| 16 | [x] | FW/BE | File `.ino` duplikat (identik), `schema.sql` tidak sesuai skema terbaru, import tidak dipakai | `arduino/`, `database/schema.sql` | CP-01 (duplikat dihapus) + CP-21 (schema.sql, 12 import) |
 | 17 | [ ] | BE | Lint gagal (26 error `no-explicit-any`) | `src/lib/db/*` | |
 
 ---
