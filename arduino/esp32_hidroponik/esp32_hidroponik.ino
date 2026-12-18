@@ -36,8 +36,16 @@
 // Salin secrets.example.h menjadi secrets.h lalu isi nilainya.
 #include "secrets.h"
 
-// URL API Vercel resmi Anda:
-const char* VERCEL_API_URL = "https://projek-hidroponik-capstone2.vercel.app/api/sensor";
+// URL API (perbaikan audit ulang R13):
+// - Normal: server Vercel resmi lewat HTTPS + cek sertifikat.
+// - Uji lokal: jika secrets.h berisi  #define SERVER_URL_LOKAL "http://192.168.x.x:3000/api/sensor"
+//   data dikirim ke laptop (npm run dev) lewat HTTP biasa TANPA enkripsi.
+//   Hapus baris itu dari secrets.h sebelum alat dipasang permanen.
+#ifdef SERVER_URL_LOKAL
+const char* SERVER_URL = SERVER_URL_LOKAL;
+#else
+const char* SERVER_URL = "https://projek-hidroponik-capstone2.vercel.app/api/sensor";
+#endif
 
 // Sertifikat akar (root CA) untuk memverifikasi server HTTPS Vercel (perbaikan audit #13).
 // Sertifikat akar bersifat publik, aman ditaruh di kode.
@@ -234,12 +242,16 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
     return;
   }
 
+#ifdef SERVER_URL_LOKAL
+  WiFiClient client;                // Uji lokal: HTTP biasa ke laptop (R13)
+#else
   WiFiClientSecure client;
   client.setCACert(ROOT_CA_VERCEL); // Verifikasi sertifikat server (dulu setInsecure, audit #13)
+#endif
 
   HTTPClient http;
-  if (!http.begin(client, VERCEL_API_URL)) {
-    Serial.println("[HTTP] Gagal inisialisasi HTTPS");
+  if (!http.begin(client, SERVER_URL)) {
+    Serial.println("[HTTP] Gagal inisialisasi koneksi ke server");
     return;
   }
 
@@ -261,7 +273,7 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
   // Dulu tanda dihapus sebelum kiriman pasti sukses: jika kiriman gagal, laporan "dosing selesai"
   // hilang, siklus tidak terhitung di server, dan pompa bisa langsung dosing lagi.
 
-  Serial.println("[HTTP] Mengirim telemetri ke Vercel...");
+  Serial.println("[HTTP] Mengirim telemetri ke server...");
   int httpCode = http.POST(jsonPayload);
 
   if (httpCode > 0) {
@@ -408,11 +420,15 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
     }
   } else {
     Serial.printf("[HTTP] Gagal kirim (%s)\n", http.errorToString(httpCode).c_str());
+#ifdef SERVER_URL_LOKAL
+    Serial.println("[MODE UJI LOKAL] Cek: laptop & ESP32 satu WiFi, npm run dev berjalan, IP di SERVER_URL_LOKAL benar, firewall mengizinkan port 3000.");
+#else
     char tlsError[100];
     if (client.lastError(tlsError, sizeof(tlsError)) != 0) {
       // Contoh: sertifikat server tidak cocok dengan ROOT_CA_VERCEL (server palsu / Vercel ganti penerbit)
       Serial.printf("[KEAMANAN] Sertifikat server ditolak / TLS gagal: %s\n", tlsError);
     }
+#endif
   }
 
   http.end();
@@ -437,6 +453,11 @@ void setup() {
   Serial.println("=========================================");
   Serial.println("   SISTEM MONITORING HIDROPONIK ESP32    ");
   Serial.println("=========================================");
+#ifdef SERVER_URL_LOKAL
+  Serial.printf("[MODE UJI LOKAL] Kirim ke %s tanpa enkripsi -- hapus SERVER_URL_LOKAL dari secrets.h sebelum dipasang permanen.\n", SERVER_URL);
+#else
+  Serial.printf("[SERVER] %s (HTTPS)\n", SERVER_URL);
+#endif
   Serial.printf("Menghubungkan ke WiFi: %s\n", WIFI_SSID);
 
   // 3. Konfigurasi WiFi

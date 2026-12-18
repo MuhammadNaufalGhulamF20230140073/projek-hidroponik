@@ -23,6 +23,20 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-38 · Firmware: saklar uji lokal (HTTP ke laptop)  —  18 Des 2026
+- Temuan     : R13 (audit ulang ke-2)
+- Izin dari  : user, "Ya, usulkan R13" → "Ya, kerjakan R13" → "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`, `arduino/esp32_hidroponik/secrets.example.h`
+- Di luar git (file lokal user): `secrets.h` ditambah `#define SERVER_URL_LOKAL "http://192.168.100.197:3000/api/sensor"`; `DEVICE_API_KEY` di `.env.local` disamakan dengan `secrets.h` (kunci uji lama tertimpa).
+- Apa yang berubah: Jika `SERVER_URL_LOKAL` didefinisikan di `secrets.h`, firmware mengirim lewat HTTP biasa (`WiFiClient`) ke alamat itu dan menampilkan peringatan `[MODE UJI LOKAL]` di Serial; jika tidak, tetap ke Vercel lewat HTTPS + cek sertifikat. Pesan bantuan saat kiriman lokal gagal. Contoh baris di `secrets.example.h`.
+- Cara dicek : Server uji lokal (`next start` port 3107): kunci `secrets.h` → 200 lewat localhost dan IP LAN 192.168.100.197; kunci salah → 401. Firmware **belum di-compile**.
+- Cara uji alat: `npm run dev` (melayani 0.0.0.0:3000; izinkan Windows Firewall untuk jaringan Private) → Verify & upload firmware → Serial harus menampilkan `[MODE UJI LOKAL]` dan `[HTTP] Sukses (200)`; dashboard di `http://localhost:3000`. IP laptop bisa berubah (cek `ipconfig`).
+- Wajib setelah uji: hapus/komentari `SERVER_URL_LOKAL` di `secrets.h` lalu upload ulang, agar alat kembali ke Vercel (HTTPS).
+- Commit     : commit "feat(firmware): CP-38 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-37 · Firmware: dosing menunggu data server setelah menyala ulang  —  18 Des 2026
 - Temuan     : R12 (audit ulang ke-2)
 - Izin dari  : user, "Ya, usulkan R12" → "ok ususlan A" → "Ya, commit lokal"
