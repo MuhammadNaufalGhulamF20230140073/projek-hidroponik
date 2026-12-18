@@ -1,0 +1,57 @@
+# ✅ Checkpoint Perbaikan — Audit 18 Des 2026
+
+Daftar semua temuan audit. Centang `[x]` hanya setelah perbaikan selesai, sudah dicek, dan sudah jadi commit lokal.
+Riwayat detail tiap perubahan ada di [LOG-PERUBAHAN.md](LOG-PERUBAHAN.md).
+
+## 📜 Aturan kerja
+
+1. **Tanya dulu.** Claude wajib menjelaskan apa yang akan diubah dan menunggu izin sebelum mengubah file apa pun. Izin untuk satu perbaikan tidak berlaku untuk perbaikan lain.
+2. **Tidak ada push.** Semua perubahan tetap di branch lokal `rafa/dev`. Tidak ada `git push`, deploy, atau PR kecuali diminta langsung.
+3. **Satu perbaikan = satu checkpoint.** Setiap perbaikan dijadikan satu commit lokal (setelah diizinkan), lalu dicatat di LOG-PERUBAHAN.md dan dicentang di sini.
+4. **Bisa dibatalkan.** Setiap checkpoint bisa dikembalikan dengan `git revert <hash>`.
+
+Status: `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[-]` diputuskan tidak dikerjakan
+
+Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmware ESP32
+
+---
+
+## 🔴 Wajib diperbaiki
+
+| # | Status | Bagian | Temuan | Lokasi | Commit |
+|---|--------|--------|--------|--------|--------|
+| 1 | [ ] | FW | Password WiFi asli ada di repo GitHub publik; `secrets.h` belum masuk `.gitignore` | `arduino/esp32_hidroponik.ino:27-28` (+ salinannya) | |
+| 1a | [ ] | — | **Tugas manual user:** ganti password WiFi di router | — | — |
+| 2 | [ ] | BE | Siapa saja bisa mengendalikan pompa (`POST /api/control` tanpa login) | `src/app/api/control/route.ts:24` | |
+| 3 | [ ] | BE+FW | Siapa saja bisa mengirim data sensor palsu (`POST /api/sensor` tanpa kunci alat) | `src/app/api/sensor/route.ts:81` | |
+| 4 | [ ] | FW+FE | Pompa manual bisa menyala terus tanpa batas waktu; tombol OFF ikut terkunci saat alat offline | `esp32_hidroponik.ino:243-250`, `src/app/page.tsx:367` | |
+| 5 | [ ] | BE | Pengaturan kembali ke default tanpa peringatan saat DB gangguan (fallback ke `mockDB`) | `src/lib/db/queries.ts:291-300` | |
+| 6 | [ ] | FE(+BE) | Input belum punya batas wajar (PPM negatif/raksasa, cooldown 0) | `src/components/control/PumpControlPanel.tsx:156-169` | |
+
+## 🟡 Sebaiknya diperbaiki
+
+| # | Status | Bagian | Temuan | Lokasi | Commit |
+|---|--------|--------|--------|--------|--------|
+| 7 | [ ] | BE | Klik OFF/simpan bisa tertimpa karena semua kolom ditulis ulang | `src/lib/db/queries.ts:316-342` | |
+| 8 | [ ] | BE | Pindah Manual → Auto dihitung 1 siklus dan bisa mengunci cooldown | `src/app/api/sensor/route.ts:136-138` | |
+| 9 | [ ] | BE | Tabel `sensor_logs` terus membesar (~21.600 baris/hari) | `src/lib/db/queries.ts` | |
+| 10 | [ ] | BE | Koneksi DB bocor (`new Pool()` di setiap query) | `src/lib/db/queries.ts:23` | |
+| 11 | [ ] | FE | Dashboard menampilkan angka palsu (630,5 PPM, log "18 Nov") | `src/app/page.tsx:152-182, 410-426` | |
+| 12 | [ ] | FE | Polling boros: 3 request tiap 2–3,5 detik dan tetap jalan saat tab tidak dilihat | `src/app/page.tsx:189-193, 300-307` | |
+| 13 | [ ] | FW | ESP32 tidak memeriksa sertifikat HTTPS (`setInsecure`) | `esp32_hidroponik.ino:118` | |
+| 14 | [ ] | BE | Detail error mentah dikirim ke browser; `/api/init-db` terbuka untuk publik | `src/app/api/*`, `src/lib/db/queries.ts:105` | |
+| 15 | [ ] | BE | Logika cooldown/siklus belum punya test | `src/app/api/sensor/route.ts` | |
+
+## 🟢 Nice to have (merapikan)
+
+| # | Status | Bagian | Temuan | Lokasi | Commit |
+|---|--------|--------|--------|--------|--------|
+| 16 | [ ] | FW/BE | File `.ino` duplikat (identik), `schema.sql` tidak sesuai skema terbaru, import tidak dipakai | `arduino/`, `database/schema.sql` | |
+| 17 | [ ] | BE | Lint gagal (26 error `no-explicit-any`) | `src/lib/db/*` | |
+
+---
+
+## 📌 Catatan
+
+- Perbaikan keamanan lama (login admin, kunci alat, validasi, pompa manual mati otomatis 5 menit) ada di commit `f9a355f`, branch `backup/rafa-dev-sebelum-reset`. Commit itu belum diaudit dan bisa dipakai sebagai bahan untuk nomor 2, 3, 4, 6, 10, 14, dan 17.
+- ⚠️ Repo GitHub ini **publik**. Jangan push file ini sebelum nomor 1–3 selesai, karena isinya menjelaskan celah yang masih terbuka.
