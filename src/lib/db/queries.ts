@@ -297,7 +297,9 @@ export async function getSystemControl(): Promise<SystemControl> {
     } catch (e: any) {
       console.warn('Second attempt getSystemControl failed:', e.message);
     }
-    return mockDB.control;
+    // JANGAN kembali ke data simulasi (mockDB) saat database asli gagal:
+    // nilai default itu bisa tertulis ke database dan terkirim ke ESP32 (perbaikan audit #5).
+    throw new Error('Gagal membaca pengaturan pompa dari database');
   }
 }
 

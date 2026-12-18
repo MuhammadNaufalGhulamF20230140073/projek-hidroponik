@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-05 · Jangan pakai data simulasi saat database gagal  —  18 Des 2026
+- Temuan     : #5
+- Izin dari  : user, "Ya, kerjakan"
+- File diubah: `src/lib/db/queries.ts` (backend, 3 baris)
+- Apa yang berubah: Jika membaca pengaturan dari database gagal dua kali, `getSystemControl` sekarang melapor gagal (error) dan tidak lagi mengembalikan data simulasi (auto, 560/840, 60 menit). Akibatnya pengaturan di database tidak tertimpa default, dan ESP32 mendapat error 500 lalu tetap memakai pengaturan terakhir. Mode simulasi lokal (tanpa database) tidak berubah.
+- Cara dicek : Uji di scratchpad dengan database palsu yang pasti gagal. **Sebelum**: fungsi mengembalikan `auto, 560/840`. **Sesudah**: fungsi melapor "Gagal membaca pengaturan pompa dari database". Mode simulasi tetap mengembalikan data normal. `tsc` bersih; lint `queries.ts` sama dengan sebelumnya (11 masalah lama `no-explicit-any`, 0 baru). `/api/control` dan `/api/sensor` di server lokal tetap normal.
+- Efek samping: Saat database gangguan, dashboard sementara tampil offline/gagal dan tombol simpan menampilkan pesan gagal. Siklus pompa auto yang selesai tepat saat gangguan bisa tidak terhitung.
+- Commit     : commit "fix(db): CP-05 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-04 · Batas wajar isian pengaturan pompa  —  18 Des 2026
 - Temuan     : #6 (bagian frontend)
 - Izin dari  : user, "Ya, kerjakan" (rentang dipilih: 100–1500 PPM, selisih minimal 50 PPM)

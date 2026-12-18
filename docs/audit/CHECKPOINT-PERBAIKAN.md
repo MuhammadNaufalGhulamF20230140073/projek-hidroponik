@@ -25,7 +25,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 | 2 | [ ] | BE | Siapa saja bisa mengendalikan pompa (`POST /api/control` tanpa login) | `src/app/api/control/route.ts:24` | |
 | 3 | [ ] | BE+FW | Siapa saja bisa mengirim data sensor palsu (`POST /api/sensor` tanpa kunci alat) | `src/app/api/sensor/route.ts:81` | |
 | 4 | [x] | FW+FE | Pompa manual bisa menyala terus tanpa batas waktu; tombol OFF ikut terkunci saat alat offline | `esp32_hidroponik.ino:243-250`, `src/app/page.tsx:367` | CP-02, CP-03 (firmware perlu diuji di alat) |
-| 5 | [ ] | BE | Pengaturan kembali ke default tanpa peringatan saat DB gangguan (fallback ke `mockDB`) | `src/lib/db/queries.ts:291-300` | |
+| 5 | [x] | BE | Pengaturan kembali ke default tanpa peringatan saat DB gangguan (fallback ke `mockDB`) | `src/lib/db/queries.ts:291-300` | CP-05 |
 | 6 | [x] | FE(+BE) | Input belum punya batas wajar (PPM negatif/raksasa, cooldown 0) | `src/components/control/PumpControlPanel.tsx:156-169` | CP-04 (FE saja; validasi BE masih ikut #2) |
 
 ## 🟡 Sebaiknya diperbaiki
