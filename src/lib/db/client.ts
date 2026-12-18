@@ -1,4 +1,3 @@
-import { sql } from '@vercel/postgres';
 import type { SensorLog } from '../types/hidroponik';
 
 // Cari connection string dari berbagai kemungkinan nama variabel Vercel / Neon
@@ -79,5 +78,3 @@ export const mockDB: MockDB = {
     updated_at: new Date().toISOString(),
   },
 };
-
-export { sql };

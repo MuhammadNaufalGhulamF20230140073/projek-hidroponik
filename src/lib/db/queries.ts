@@ -1,4 +1,4 @@
-import { sql, isDbConfigured, getDbConnectionString, mockDB } from './client';
+import { isDbConfigured, getDbConnectionString, mockDB } from './client';
 import { Pool } from '@neondatabase/serverless';
 import { SensorLog, SystemControl } from '../types/hidroponik';
 
@@ -7,24 +7,15 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-// Helper eksekusi SQL serbaguna (mendukung @vercel/postgres & Neon)
+// Helper eksekusi SQL lewat driver Neon serverless (satu Pool bersama, bukan baru per query).
+// Dulu query dicoba lewat @vercel/postgres lalu DIULANG lewat Neon bila gagal, sehingga data
+// yang sebenarnya sudah tersimpan bisa tersimpan dua kali (perbaikan audit ulang R5).
 async function executeQuery<T = Record<string, unknown>>(queryText: string, params: unknown[] = []): Promise<T[]> {
   const connStr = getDbConnectionString();
   if (!connStr) {
     throw new Error('Database connection string tidak ditemukan');
   }
 
-  // Jika POSTGRES_URL ada, coba gunakan @vercel/postgres lebih dulu
-  if (process.env.POSTGRES_URL) {
-    try {
-      const res = await sql.query(queryText, params);
-      return res.rows as T[];
-    } catch (err: unknown) {
-      console.warn('Fallback dari @vercel/postgres ke Neon Pool:', errorMessage(err));
-    }
-  }
-
-  // Gunakan driver Neon serverless Pool (satu Pool bersama, bukan baru per query)
   const res = await getSharedPool(connStr).query(queryText, params);
   return res.rows as T[];
 }
@@ -37,6 +28,12 @@ let sharedPoolConnStr: string | null = null;
 
 function getSharedPool(connStr: string): Pool {
   if (sharedPool && sharedPoolConnStr === connStr) return sharedPool;
+
+  // Pool Neon butuh WebSocket bawaan Node.js 22+. Dulu @vercel/postgres membawa paket `ws` sendiri;
+  // tanpa itu, server Node lama harus diganti ke Node.js 22.x (Vercel → Settings → Node.js Version).
+  if (typeof WebSocket === 'undefined') {
+    throw new Error('WebSocket tidak tersedia: gunakan Node.js 22 atau lebih baru untuk koneksi database Neon.');
+  }
 
   // Connection string berubah: tutup Pool lama sebelum membuat yang baru
   if (sharedPool) sharedPool.end().catch(() => {});

@@ -23,6 +23,19 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-29 · Database hanya lewat driver Neon (tanpa query diulang)  —  18 Des 2026
+- Temuan     : R5 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R5" → "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`, `src/lib/db/client.ts`, `package.json`, `package-lock.json`
+- Apa yang berubah: Semua query memakai satu Pool driver Neon (`@neondatabase/serverless`). Dulu query dicoba lewat `@vercel/postgres` lalu diulang lewat Neon bila gagal, sehingga data yang sebenarnya sudah tersimpan bisa tersimpan dua kali. Paket `@vercel/postgres` dicopot. Jika server tidak punya WebSocket bawaan (Node.js < 22), koneksi gagal dengan pesan jelas.
+- Cara dicek : `tsc` bersih; lint `src` 0 error; `next build` lolos; `npm test` 16 lulus; `npm audit --omit=dev` 0 celah. Uji driver Neon palsu: simpan log gagal = 1 query lalu error (tidak diulang); simpan log sukses = 1 insert + pembersihan. Belum dicoba di database Neon asli.
+- Wajib sebelum deploy: pastikan **Vercel → Settings → Node.js Version = 22.x atau lebih baru** (tidak bisa dicek dari sini).
+- Catatan     : `npm audit` lengkap menemukan 8 celah (7 sedang, 1 kritis) di paket pengembangan `@typescript-eslint` (bukan dari perubahan ini, tidak ikut ke server). Belum dicatat sebagai temuan.
+- Commit     : commit "fix(db): CP-29 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-28 · Database error tampil sebagai "server bermasalah", bukan "alat offline"  —  18 Des 2026
 - Temuan     : R4 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R4" → "Ya, commit lokal"
