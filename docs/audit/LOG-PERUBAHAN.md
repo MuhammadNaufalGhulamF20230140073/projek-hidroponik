@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-24 · Pencatatan audit ulang (R1–R10)  —  18 Des 2026
+- Temuan     : R1–R10 (bagian "🔁 Audit ulang" di CHECKPOINT-PERBAIKAN.md)
+- Izin dari  : user, "Catat lalu mulai R1" → "Ya, commit lokal"
+- File diubah: `docs/audit/CHECKPOINT-PERBAIKAN.md`, `docs/audit/LOG-PERUBAHAN.md`
+- Apa yang berubah: Audit ulang read-only setelah CP-23 (10 temuan baru, 2 penting di firmware). Tidak ada kode aplikasi yang diubah.
+- Cara dicek : `tsc`, `next build`, `npm test` 16/16 lolos; `npm audit --omit=dev` 0 celah; lint `src` 0 error (7 peringatan).
+- Commit     : commit "docs(audit): CP-24 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-23 · Tanpa setState langsung di useEffect (3 error lint react-hooks)  —  18 Des 2026
 - Temuan     : — (permintaan tambahan user, di luar 17 temuan audit)
 - Izin dari  : user, "lanjut perbaiki 3 error tsb" → "Ya, kerjakan" → "Ya, commit lokal"

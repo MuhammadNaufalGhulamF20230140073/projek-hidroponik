@@ -52,6 +52,27 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 
 ---
 
+## 🔁 Audit ulang — 18 Des 2026 (setelah CP-23)
+
+Hasil pengecekan: `tsc`, `next build`, `npm test` (16/16) lolos; `npm audit --omit=dev` 0 celah; lint `src` 0 error (7 peringatan).
+
+| # | Status | Bagian | Temuan | Lokasi | Commit |
+|---|--------|--------|--------|--------|--------|
+| R1 | [ ] | FW | 🔴 Balasan server error (401/429/500) dibaca sebagai "web OFF" → kunci pengaman manual terbuka, pompa bisa menyala lagi sendiri setelah dimatikan pengaman 10 menit | `esp32_hidroponik.ino:246-357` | |
+| R2 | [ ] | FW | 🔴 Tanda "dosing mulai/selesai" dihapus sebelum kiriman pasti sukses → siklus tidak terhitung, pompa bisa langsung dosing lagi | `esp32_hidroponik.ino:231-232` | |
+| R3 | [ ] | BE | 🟡 Tanpa header anti-clickjacking (`X-Frame-Options` / CSP `frame-ancestors`); `X-Powered-By` terkirim | `next.config.ts` | |
+| R4 | [ ] | BE | 🟡 Error baca database disembunyikan → web menampilkan "alat offline" & riwayat kosong | `src/lib/db/queries.ts:236, 259` | |
+| R5 | [ ] | BE | 🟡 Fallback `@vercel/postgres` → Neon Pool bisa menyimpan data dobel | `src/lib/db/queries.ts:18-25` | |
+| R6 | [ ] | BE | 🟡 Satu laporan sensor memicu ±8 query (tiap update membaca ulang pengaturan) | `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts` | |
+| R7 | [ ] | BE | 🟡 Kunci sesi memakai password admin bila `AUTH_SECRET` kosong; logout tidak membatalkan token (12 jam) | `src/lib/security/auth.ts:23-25` | |
+| R8 | [ ] | BE | 🟡 `handleRouteError` ikut menangkap error internal Next (`NEXT_PRERENDER_INTERRUPTED` di log build) | `src/lib/security/http.ts:25` | |
+| R9 | [ ] | FE | 🟢 Kode tidak terpakai: `DashboardHeader`, `TDSMetricCard`, `VoltageCard`, `ui/Button`, `lib/utils/hydroCalc.ts`, `lib/utils/error.ts`, 3 tipe, 5 svg template, prop `targetTabName` | `src/`, `public/` | |
+| R10 | [ ] | — | 🟢 `npm run lint` gagal (511 error) karena folder `.preview-v2/` tidak diabaikan ESLint | `eslint.config.mjs` | |
+
+Catatan kecil (belum dijadikan temuan): `lang="en"` padahal konten bahasa Indonesia; `maximumScale: 1` membuat halaman tidak bisa di-zoom di HP.
+
+---
+
 ## ➕ Permintaan tambahan (di luar audit)
 
 | Status | Permintaan | Commit |
