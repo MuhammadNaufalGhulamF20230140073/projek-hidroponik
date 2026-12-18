@@ -5,6 +5,14 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### V3-01 · Layout server + warna & font lokal — 19 Des 2026
+- Izin dari  : user, "gw suka pewarnaan nya dan font local ini, tapi gw suka layout dan bentukan segala macem yg di server sekarang. bisa ngga kau padukan jadi satu ke local ini"
+- Branch     : `rafa/ui-v3` dari `origin/main` 83b8f93
+- File diubah: `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/components/layout/NavPanel.tsx`, `src/components/layout/AppHeader.tsx`, `src/components/control/ControlSummary.tsx`, `src/components/dashboard/SensorChart.tsx`
+- Apa yang berubah: Struktur, layout, dan bentuk dari server tidak diubah. Token warna diganti ke palet lokal: brand = hijau hutan, accent (dulu emas) = amber khusus peringatan, danger (dulu #932520) = rose, latar gradien = canvas polos. Pemakaian emas yang hanya hiasan (cincin logo, menu aktif, garis header, kartu sensor, kartu database) dipindah ke hijau daun / putih. Font Plus Jakarta Sans & JetBrains Mono diganti kembali ke Geist & Geist Mono. Warna grafik kembali ke versi lokal (perubahan rekan di grafik hanya warna).
+- Cara dicek : lint 0 error, test lulus, build berhasil; 375px & 1440px dilihat
+- Status push: belum (lokal di rafa/ui-v3)
+
 ### UI-10 · Pemeriksaan akhir — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `docs/ui/CHECKPOINT-UI.md`, `docs/ui/LOG-UI.md`

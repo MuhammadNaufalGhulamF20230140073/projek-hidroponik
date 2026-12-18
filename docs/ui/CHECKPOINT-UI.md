@@ -42,3 +42,17 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 **Belum bisa dicek di sini:** banner mode manual, pop-up "pindah halaman saat manual", dan pop-up "pengaturan belum disimpan". Semuanya butuh login admin dan alat online. Logikanya tidak diubah karena pindah halaman tetap lewat `handleSelectTab`, tetapi tetap perlu dicoba manual.
 
 **Catatan lama (bukan dari rombak ini):** pop-up offline tidak tertutup dengan tombol Escape.
+
+---
+
+## 🧩 Tahap 3 — Layout server + warna & font lokal (19 Des 2026)
+
+Branch lokal **`rafa/ui-v3`** dari `origin/main` (83b8f93: layout v1 + gaya rekan dengan palet #004029/#F6B800/#932520 dan font Plus Jakarta Sans). **Tidak di-push.**
+Permintaan user: suka warna & font versi lokal (v2), tapi suka layout & bentuk versi server.
+
+| CP | Status | Isi |
+|----|--------|-----|
+| V3-01 | [x] | Layout & bentuk server dipertahankan; warna diganti ke palet lokal (hijau hutan, hijau daun, amber peringatan, rose bahaya, latar canvas polos); font kembali ke Geist / Geist Mono; grafik kembali ke warna lokal |
+
+Cek: lint 0 error, test lulus, build berhasil, backend tidak berubah; dilihat 375px & 1440px.
+Branch `rafa/ui-v2` (gaya referensi penuh) tetap ada dan tidak diubah.

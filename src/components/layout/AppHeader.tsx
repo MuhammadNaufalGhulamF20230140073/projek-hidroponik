@@ -65,7 +65,7 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-30 pt-safe border-b border-zinc-200/80 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80 shadow-2xs">
-      <div className="h-[3px] w-full bg-gradient-to-r from-brand-700 via-accent-400 to-brand-700" />
+      <div className="h-[3px] w-full bg-gradient-to-r from-brand-700 via-leaf-400 to-brand-700" />
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:h-16 lg:px-8">
         {/* Kiri: tombol menu (HP & tablet) + logo + judul halaman */}
         <button

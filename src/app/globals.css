@@ -1,43 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f4f5;
+  --background: #f2f5f3;
   --foreground: #09090b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans-app);
-  --font-mono: var(--font-mono-app);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
-/* Palet Warna Resmi: #004029 (Hijau Utama), #F6B800 (Emas Aksen), #932520 (Merah Peringatan) */
+/* Palet warna lokal (gaya v2): hijau hutan + hijau daun, amber peringatan, rose bahaya */
 @theme {
-  --color-brand-50: #eef5f1;
-  --color-brand-100: #d5e7dd;
-  --color-brand-200: #add0bd;
-  --color-brand-500: #0c6b47;
-  --color-brand-600: #065538;
-  --color-brand-700: #004029;
-  --color-brand-800: #003320;
-  --color-brand-900: #002618;
-  --color-brand-950: #00190f;
+  --color-brand-50: #ecf7f0;
+  --color-brand-100: #d4eedd;
+  --color-brand-200: #a9dcbc;
+  --color-brand-500: #1d5a49;
+  --color-brand-600: #15493b;
+  --color-brand-700: #0f3a2f;
+  --color-brand-800: #0c3027;
+  --color-brand-900: #0a2c24;
+  --color-brand-950: #071f19;
 
-  --color-accent-50: #fef9e6;
-  --color-accent-100: #fdf0bf;
-  --color-accent-300: #f9d14d;
-  --color-accent-400: #f6b800;
-  --color-accent-500: #d99f00;
-  --color-accent-700: #8f6500;
-  --color-accent-950: #3d2900;
+  /* Hijau daun untuk hiasan & sorotan */
+  --color-leaf-300: #86efac;
+  --color-leaf-400: #4ade80;
+  --color-leaf-500: #22c55e;
 
-  --color-danger-50: #fbeeed;
-  --color-danger-100: #f5d8d6;
-  --color-danger-300: #de9793;
-  --color-danger-600: #932520;
-  --color-danger-700: #7a1d19;
-  --color-danger-950: #3b0b09;
+  /* Peringatan (jeda, nutrisi kurang, server bermasalah) */
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-700: #b45309;
+  --color-accent-950: #451a03;
+
+  /* Bahaya (offline, pompa manual menyala) */
+  --color-danger-50: #fff1f2;
+  --color-danger-100: #ffe4e6;
+  --color-danger-300: #fda4af;
+  --color-danger-600: #e11d48;
+  --color-danger-700: #be123c;
+  --color-danger-950: #4c0519;
+
+  --color-canvas: #f2f5f3;
 
   /* Breakpoint xs dipakai di beberapa kartu, sebelumnya belum terdefinisi */
   --breakpoint-xs: 30rem;
@@ -107,10 +117,9 @@ html {
 }
 
 body {
-  background: linear-gradient(180deg, #edf6f1 0%, #f5f8f6 52%, #fefaf0 100%);
-  background-attachment: fixed;
+  background: #f2f5f3;
   color: var(--foreground);
-  font-family: var(--font-sans-app), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "tnum" 1, "cv11" 1;
   text-rendering: optimizeLegibility;
 }

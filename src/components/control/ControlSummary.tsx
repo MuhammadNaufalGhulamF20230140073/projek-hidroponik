@@ -36,7 +36,7 @@ export function ControlSummary({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-brand-200/80 border-t-4 border-t-brand-700 bg-gradient-to-br from-brand-50/50 via-white to-accent-50/30 p-5 shadow-sm">
+      <section className="rounded-2xl border border-brand-200/80 border-t-4 border-t-brand-700 bg-gradient-to-br from-brand-50/50 via-white to-brand-50/20 p-5 shadow-sm">
         <h2 className="flex items-center gap-2 text-sm font-bold text-brand-950">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-700 text-white">
             <Droplets className="h-4 w-4" />
@@ -66,7 +66,7 @@ export function ControlSummary({
             />
             {hasData && (
               <div
-                className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent-400 ring-2 ring-brand-700 shadow"
+                className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-leaf-500 ring-2 ring-brand-700 shadow"
                 style={{ left: `${pct(ppm)}%` }}
               />
             )}

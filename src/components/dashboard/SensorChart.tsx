@@ -253,14 +253,14 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
               <defs>
                 {/* Gradient area bawah kurva PPM Stabil */}
                 <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#004029" stopOpacity="0.38" />
-                  <stop offset="60%" stopColor="#004029" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#F6B800" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#059669" stopOpacity="0.25" />
+                  <stop offset="65%" stopColor="#10b981" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
                 </linearGradient>
 
                 {/* Filter drop shadow titik hovered */}
                 <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#004029" floodOpacity="0.4" />
+                  <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#059669" floodOpacity="0.4" />
                 </filter>
               </defs>
 
@@ -300,7 +300,7 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     y1={getY(numTargetMin)}
                     x2={padLeft + plotWidth}
                     y2={getY(numTargetMin)}
-                    stroke="#f6b800"
+                    stroke="#f59e0b"
                     strokeWidth="1.5"
                     strokeDasharray="5 3"
                   />
@@ -310,15 +310,15 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     width="116"
                     height="18"
                     rx="4"
-                    fill="#fef9e6"
-                    stroke="#f6b800"
+                    fill="#fef3c7"
+                    stroke="#f59e0b"
                     strokeWidth="1"
                   />
                   <text
                     x={padLeft + 66}
                     y={getY(numTargetMin) + 3.5}
                     textAnchor="middle"
-                    fill="#3d2900"
+                    fill="#92400e"
                     fontSize="9"
                     fontWeight="bold"
                   >
@@ -334,7 +334,7 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     y1={getY(numTargetMax)}
                     x2={padLeft + plotWidth}
                     y2={getY(numTargetMax)}
-                    stroke="#932520"
+                    stroke="#ea580c"
                     strokeWidth="1.5"
                     strokeDasharray="5 3"
                   />
@@ -344,15 +344,15 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     width="116"
                     height="18"
                     rx="4"
-                    fill="#fbeeed"
-                    stroke="#932520"
+                    fill="#ffedd5"
+                    stroke="#ea580c"
                     strokeWidth="1"
                   />
                   <text
                     x={padLeft + 66}
                     y={getY(numTargetMax) + 3.5}
                     textAnchor="middle"
-                    fill="#932520"
+                    fill="#9a3412"
                     fontSize="9"
                     fontWeight="bold"
                   >
@@ -383,7 +383,7 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                 <path
                   d={pathStabil}
                   fill="none"
-                  stroke="#004029"
+                  stroke="#059669"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -433,7 +433,7 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     y1={padTop}
                     x2={activeHover.x}
                     y2={padTop + plotHeight}
-                    stroke="#004029"
+                    stroke="#059669"
                     strokeWidth="1.2"
                     strokeDasharray="3 3"
                   />
@@ -453,7 +453,7 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
                     cx={activeHover.x}
                     cy={activeHover.yStabil}
                     r="5.5"
-                    fill="#004029"
+                    fill="#059669"
                     stroke="#ffffff"
                     strokeWidth="2"
                     filter="url(#glow)"
