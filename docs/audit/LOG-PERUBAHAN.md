@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-26 · Firmware: tanda dosing dihapus setelah balasan 200  —  18 Des 2026
+- Temuan     : R2 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R2" → "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: Tanda "dosing mulai" dan "dosing selesai" tidak lagi dihapus sebelum kiriman, tetapi setelah server membalas HTTP 200. Kiriman yang gagal membuat laporan ikut terkirim lagi, sehingga siklus tetap terhitung dan pompa tidak langsung dosing lagi. Jika balasan hilang padahal server sudah menyimpan, siklus bisa terhitung 2x (pompa terkunci lebih lama, arah aman).
+- Cara dicek : **Belum di-compile** (arduino-cli tidak ada). Logika server dicek dengan skrip `planCooldownOnReport`: "mulai"+"selesai" terkirim bersamaan → 1 siklus, terkunci 3600 detik; "selesai" dobel → 2 siklus, tetap terkunci. User perlu Verify di Arduino IDE dan uji di alat: putus WiFi tepat sebelum target PPM tercapai → sambung lagi → dashboard menunjukkan 1x siklus dan pompa terkunci.
+- Commit     : commit "fix(firmware): CP-26 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-25 · Firmware: abaikan balasan server selain 200  —  18 Des 2026
 - Temuan     : R1 (audit ulang)
 - Izin dari  : user, "Catat lalu mulai R1" → "Ya, commit lokal"

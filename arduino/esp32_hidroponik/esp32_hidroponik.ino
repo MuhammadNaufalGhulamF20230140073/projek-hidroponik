@@ -228,8 +228,9 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
   jsonPayload += "\"dosingCompleted\":" + String(laporanDosingSelesai ? "true" : "false");
   jsonPayload += "}";
 
-  if (laporanMulaiDosing) laporanMulaiDosing = false;
-  if (laporanDosingSelesai) laporanDosingSelesai = false;
+  // Tanda dosing TIDAK dihapus di sini, tetapi setelah server membalas 200 (perbaikan audit ulang R2).
+  // Dulu tanda dihapus sebelum kiriman pasti sukses: jika kiriman gagal, laporan "dosing selesai"
+  // hilang, siklus tidak terhitung di server, dan pompa bisa langsung dosing lagi.
 
   Serial.println("[HTTP] Mengirim telemetri ke Vercel...");
   int httpCode = http.POST(jsonPayload);
@@ -252,6 +253,11 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
       http.end();
       return;
     }
+
+    // Server sudah menerima laporan dosing (R2). Jika balasan ini hilang padahal server sudah
+    // menyimpan, laporan terkirim ulang: siklus bisa terhitung 2x (pompa terkunci lebih lama, arah aman).
+    laporanMulaiDosing = false;
+    laporanDosingSelesai = false;
 
     // 1. Parsing Mode Operasi ('auto' vs 'manual')
     if (response.indexOf("\"mode\":\"manual\"") != -1) {
