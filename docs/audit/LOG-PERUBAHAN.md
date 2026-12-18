@@ -23,6 +23,33 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-07 · Web: mode pelihat & login admin  —  18 Des 2026
+- Temuan     : #2 (bagian frontend)
+- Izin dari  : user, "ya kerjakan" (tampilan: terkunci + banner; sesi 12 jam; password bisa dilihat saat diisi)
+- File diubah: `src/app/page.tsx`, `src/components/control/PumpControlPanel.tsx`, `src/components/control/AdminLoginModal.tsx` (baru, dari branch backup + tombol lihat/sembunyikan password)
+- Apa yang berubah:
+  - Header: tombol **Masuk** (pelihat) / **Admin · Keluar** (admin). Pop-up login dengan ikon mata untuk melihat password.
+  - Pelihat: banner biru **MODE PELIHAT** + tombol "Masuk sebagai Admin"; semua tombol & isian kontrol dikunci (`fieldset disabled`), teks status tetap jelas. Pelihat tidak mendapat peringatan "pompa manual" saat pindah menu/menutup tab.
+  - Aksi yang ditolak server (401/400) mengembalikan tampilan ke kondisi semula; 401 memunculkan pop-up login. Pesan detail validasi server ditampilkan.
+  - Tombol "Periksa Tabel" memakai `POST /api/init-db`.
+- Cara dicek : `tsc` bersih; lint `page.tsx` + `PumpControlPanel.tsx` tetap 15 masalah lama, file baru 0 masalah. Diuji di browser: pelihat terkunci + banner; ikon mata mengubah isian jadi terlihat; password salah → "Password salah."; password benar → kontrol terbuka; simpan Max 840 berhasil; Keluar → kembali terkunci. Console bersih setelah reload.
+- Commit     : commit "feat(ui): CP-07 ..." (lokal)
+- Status push: belum
+
+### CP-06 · Backend: kunci API untuk admin  —  18 Des 2026
+- Temuan     : #2 (bagian backend), sebagian #14
+- Izin dari  : user, "ya kerjakan"
+- File diubah:
+  - baru: `src/lib/security/auth.ts` (admin saja; kunci alat menyusul di #3), `http.ts`, `rateLimit.ts`, `validate.ts` (batas sama dengan CP-04), `src/lib/utils/error.ts`, `src/app/api/auth/{login,logout,session}/route.ts`
+  - diubah: `src/app/api/control/route.ts` (POST wajib admin + validasi), `src/app/api/init-db/route.ts` (GET publik → POST admin), `.env.example`
+- Apa yang berubah: Tanpa login admin, `POST /api/control` dan `POST /api/init-db` ditolak 401. Login = password `ADMIN_PASSWORD` → cookie HMAC 12 jam (httpOnly, SameSite=Strict). Maks 5 password salah per 15 menit per IP. JSON rusak → 400, request dari situs lain → 403, error internal tidak dikirim ke browser. Server menolak PPM di luar 100–1500, selisih < 50, jeda/jatah tidak valid, dan ON di mode auto.
+- Cara dicek : 13 uji `curl` lulus (tanpa login 401, GET init-db 405, password salah 401, login benar → cookie, PPM 8400 → 400, ON di auto → 400, JSON rusak → 400, origin lain → 403, valid → 200, GET publik tetap 200) + percobaan ke-6 password salah → 429.
+- ⚠️ Sebelum deploy: isi `ADMIN_PASSWORD` (panjang) dan `AUTH_SECRET` (≥ 32 karakter acak) di Vercel. Tanpa itu, di production tidak ada yang bisa mengubah pompa (sengaja terkunci). CP-06 & CP-07 harus di-deploy bersamaan.
+- Commit     : commit "feat(security): CP-06 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-05 · Jangan pakai data simulasi saat database gagal  —  18 Des 2026
 - Temuan     : #5
 - Izin dari  : user, "Ya, kerjakan"

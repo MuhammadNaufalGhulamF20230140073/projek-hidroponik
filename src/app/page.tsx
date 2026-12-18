@@ -7,11 +7,12 @@ import { SensorChart } from '@/components/dashboard/SensorChart';
 import { PumpControlPanel } from '@/components/control/PumpControlPanel';
 import { CalibrationInfo } from '@/components/control/CalibrationInfo';
 import { Badge } from '@/components/ui/Badge';
-import { RefreshCw, Database, Cpu, Sliders, Menu, X, Activity, History, Droplets, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, Database, Cpu, Sliders, Menu, X, Activity, History, Droplets, AlertTriangle, CheckCircle2, LogIn, LogOut } from 'lucide-react';
 import { SystemControl } from '@/lib/types/hidroponik';
 import { ManualSafetyAlertModal } from '@/components/control/ManualSafetyAlertModal';
 import { UnsavedChangesModal } from '@/components/control/UnsavedChangesModal';
 import { DeviceOfflineModal } from '@/components/control/DeviceOfflineModal';
+import { AdminLoginModal } from '@/components/control/AdminLoginModal';
 
 interface LogItem {
   packet_id: string;
@@ -145,6 +146,32 @@ export default function DashboardPage() {
   const [showDeviceNormalToast, setShowDeviceNormalToast] = useState(false);
   const prevIsOnlineRef = useRef(false);
   const isFirstMountRef = useRef(true);
+
+  // Mode PELIHAT vs ADMIN (perbaikan audit #2):
+  // pengunjung tanpa login hanya bisa melihat; mengubah pompa & pengaturan wajib login admin.
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminAuthConfigured, setAdminAuthConfigured] = useState(true);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  // Tanpa ADMIN_PASSWORD (mode simulasi lokal) server tidak mengunci, jadi web juga tidak
+  const canEdit = isAdmin || !adminAuthConfigured;
+
+  useEffect(() => {
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        setIsAdmin(Boolean(data.authenticated));
+        setAdminAuthConfigured(data.configured !== false);
+      })
+      .catch(() => setIsAdmin(false));
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setIsAdmin(false);
+    }
+  };
 
   // Mencegah race-condition polling background menimpa state transisi user (anti-kedut)
   const lastControlUpdateRef = useRef<number>(0);
@@ -362,9 +389,14 @@ export default function DashboardPage() {
     setIsInitializingDb(true);
     setDbInitMessage(null);
     try {
-      const res = await fetch('/api/init-db', { cache: 'no-store' });
+      // Hanya admin (server menolak pelihat dengan 401)
+      const res = await fetch('/api/init-db', { method: 'POST', cache: 'no-store' });
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.status === 401) {
+        setIsAdmin(false);
+        setShowLoginModal(true);
+        setDbInitMessage(data.error || 'Silakan masuk sebagai admin terlebih dahulu.');
+      } else if (res.ok && data.success) {
         setDbInitMessage(data.message || 'Skema database berhasil diinisialisasi.');
         await syncAllData(true);
       } else {
@@ -387,6 +419,12 @@ export default function DashboardPage() {
     cooldown_max_cycles?: number;
     reset_cooldown?: boolean;
   }) => {
+    // Mode pelihat: semua perubahan wajib login admin dulu
+    if (!canEdit) {
+      setShowLoginModal(true);
+      throw new Error('Mode pelihat: silakan masuk sebagai admin untuk mengubah pompa & pengaturan.');
+    }
+
     // Kunci aksi kontrol jika alat fisik offline, KECUALI aksi pengaman (mematikan pompa /
     // kembali ke otomatis). Perintah MATI tetap disimpan agar dijalankan saat alat tersambung lagi.
     const isSafetyOffAction =
@@ -399,6 +437,7 @@ export default function DashboardPage() {
 
     lastControlUpdateRef.current = Date.now();
 
+    const previousState = controlState;
     const optimisticState: SystemControl = {
       ...controlState,
       ...(params.mode !== undefined && { pump_mode: params.mode }),
@@ -419,6 +458,14 @@ export default function DashboardPage() {
         body: JSON.stringify(params),
       });
       const data = await res.json();
+
+      // Sesi login habis / belum login: kembalikan tampilan & minta login
+      if (res.status === 401) {
+        setControlState(previousState);
+        setIsAdmin(false);
+        setShowLoginModal(true);
+        throw new Error(data.error || 'Sesi login berakhir. Silakan masuk kembali.');
+      }
 
       if (res.ok && data.success && data.control) {
         setControlState((prev) => ({ ...prev, ...data.control }));
@@ -455,7 +502,9 @@ export default function DashboardPage() {
 
         return data.control;
       } else {
-        throw new Error(data.error || 'Gagal memperbarui konfigurasi');
+        setControlState(previousState);
+        const detail = Array.isArray(data.details) && data.details.length > 0 ? ` (${data.details.join(' ')})` : '';
+        throw new Error((data.error || 'Gagal memperbarui konfigurasi') + detail);
       }
     } catch (err) {
       console.error('handleUpdateControl error:', err);
@@ -471,6 +520,8 @@ export default function DashboardPage() {
   // Pencegahan jika user menutup/reload tab browser saat pompa manual sedang aktif ON atau ada editan belum disimpan
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Pelihat tidak bisa mengubah apa pun, jadi tidak perlu diperingatkan
+      if (!canEdit) return;
       if (isManualMode && isPumpActive) {
         e.preventDefault();
         e.returnValue = 'Pompa masih menyala dalam mode manual!';
@@ -484,7 +535,7 @@ export default function DashboardPage() {
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isManualMode, isPumpActive, isConfigDirty]);
+  }, [canEdit, isManualMode, isPumpActive, isConfigDirty]);
 
   const getTargetTabName = (tab: 'dashboard' | 'control' | 'history' | null) => {
     if (tab === 'dashboard') return 'Ringkasan Nutrisi Air';
@@ -509,8 +560,9 @@ export default function DashboardPage() {
       return;
     }
 
-    // 3. Jika sistem saat ini dalam posisi MANUAL dan user berpindah ke tab lain (dashboard atau history):
-    if (tab !== 'control' && isManualMode) {
+    // 3. Jika sistem saat ini dalam posisi MANUAL dan ADMIN berpindah ke tab lain (dashboard atau history).
+    //    Pelihat tidak diberi peringatan ini karena memang tidak bisa mengubah pompa.
+    if (tab !== 'control' && isManualMode && canEdit) {
       setPendingTargetTab(tab);
       setShowManualAlert(true);
       return;
@@ -629,6 +681,16 @@ export default function DashboardPage() {
         onDiscardAndLeave={handleDiscardUnsavedAndLeave}
         onCancel={handleCancelUnsavedAlert}
         isSaving={isSavingConfigFromAlert}
+      />
+
+      {/* Pop-up Login Admin (mode pelihat → admin) */}
+      <AdminLoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onSuccess={() => {
+          setIsAdmin(true);
+          setShowLoginModal(false);
+        }}
       />
 
       {/* Pop-up Alert Jika Alat Fisik Offline (Semua fitur kontrol dikunci) */}
@@ -764,6 +826,24 @@ export default function DashboardPage() {
               <span className="hidden sm:inline">{telemetry.isOnline ? 'ALAT TERHUBUNG' : 'TERPUTUS (CEK FISIK)'}</span>
               <span className="sm:hidden">{telemetry.isOnline ? 'ONLINE' : 'OFFLINE'}</span>
             </button>
+
+            {/* Tombol Masuk / Keluar Admin (pelihat → admin) */}
+            {adminAuthConfigured && (
+              <button
+                type="button"
+                onClick={() => (isAdmin ? handleLogout() : setShowLoginModal(true))}
+                aria-label={isAdmin ? 'Keluar dari mode admin' : 'Masuk sebagai admin'}
+                title={isAdmin ? 'Anda masuk sebagai admin. Klik untuk keluar.' : 'Mode pelihat. Klik untuk masuk sebagai admin.'}
+                className={`flex items-center justify-center gap-1.5 rounded-lg border px-2.5 sm:px-3 py-1.5 text-xs font-bold shadow-2xs active:scale-95 transition-all cursor-pointer ${
+                  isAdmin
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                    : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50'
+                }`}
+              >
+                {isAdmin ? <LogOut className="h-3.5 w-3.5" /> : <LogIn className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">{isAdmin ? 'Admin · Keluar' : 'Masuk'}</span>
+              </button>
+            )}
 
             {/* Tombol Refresh Data */}
             <button
@@ -952,6 +1032,8 @@ export default function DashboardPage() {
                 cooldownInfo={cooldown}
                 isOnline={telemetry.isOnline}
                 onTriggerOfflineModal={() => setShowOfflineModal(true)}
+                readOnly={!canEdit}
+                onRequestLogin={() => setShowLoginModal(true)}
                 onUpdateControl={handleUpdateControl}
                 onDirtyChange={setIsConfigDirty}
                 saveRef={pumpControlSaveRef}

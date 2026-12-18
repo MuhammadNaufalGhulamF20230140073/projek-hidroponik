@@ -81,6 +81,9 @@ interface PumpControlPanelProps {
   cooldownInfo?: CooldownInfo;
   isOnline?: boolean;
   onTriggerOfflineModal?: () => void;
+  /** true = mode pelihat (belum login admin): semua kontrol dikunci */
+  readOnly?: boolean;
+  onRequestLogin?: () => void;
   onUpdateControl: (params: {
     mode?: 'auto' | 'manual';
     state?: boolean;
@@ -103,6 +106,8 @@ export function PumpControlPanel({
   cooldownInfo,
   isOnline = true,
   onTriggerOfflineModal,
+  readOnly = false,
+  onRequestLogin,
   onUpdateControl,
   onDirtyChange,
   saveRef,
@@ -342,6 +347,34 @@ export function PumpControlPanel({
         </div>
       </div>
 
+      {/* Banner Mode Pelihat (belum login admin) — perbaikan audit #2 */}
+      {readOnly && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl border-2 border-sky-300 bg-sky-50 text-sky-950 font-sans shadow-2xs">
+          <div className="flex items-start gap-2.5">
+            <div className="p-2 rounded-lg bg-sky-100 text-sky-700 shrink-0 mt-0.5">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-xs font-black uppercase font-mono tracking-wide text-sky-950">
+                MODE PELIHAT
+              </span>
+              <p className="text-[11px] font-semibold text-sky-800 mt-0.5 leading-snug">
+                Anda bisa melihat status pompa dan pengaturan, tetapi tidak bisa mengubahnya.
+                Masuk sebagai admin untuk mengubah pompa dan pengaturan nutrisi.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onRequestLogin}
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 active:scale-95 text-white font-mono text-xs font-black shadow-xs cursor-pointer shrink-0 transition"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            <span>MASUK SEBAGAI ADMIN</span>
+          </button>
+        </div>
+      )}
+
       {/* Banner Peringatan Menonjol Jika Alat Fisik Offline */}
       {!isOnline && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 font-sans shadow-2xs animate-in fade-in duration-200">
@@ -380,6 +413,17 @@ export function PumpControlPanel({
         </div>
       )}
 
+      {/* Semua kontrol di bawah ini dikunci saat mode pelihat (fieldset disabled mengunci
+          seluruh tombol & isian di dalamnya). Teks status tetap terbaca jelas. */}
+      <fieldset
+        disabled={readOnly}
+        aria-label={readOnly ? 'Kontrol pompa (terkunci, mode pelihat)' : 'Kontrol pompa'}
+        className={`min-w-0 space-y-4 ${
+          readOnly
+            ? '[&_button]:opacity-50 [&_button]:cursor-not-allowed [&_input]:opacity-60 [&_input]:cursor-not-allowed'
+            : ''
+        }`}
+      >
       {/* Selector Mode (Minimalist Segmented Tabs) */}
       <div className="space-y-1.5">
         <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 block">
@@ -983,6 +1027,7 @@ export function PumpControlPanel({
           </div>
         </div>
       )}
+      </fieldset>
     </div>
   );
 }

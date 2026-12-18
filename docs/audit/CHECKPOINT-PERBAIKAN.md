@@ -22,7 +22,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 |---|--------|--------|--------|--------|--------|
 | 1 | [x] | FW | Password WiFi asli ada di repo GitHub publik; `secrets.h` belum masuk `.gitignore` | `arduino/esp32_hidroponik.ino:27-28` (+ salinannya) | CP-01 |
 | 1a | [ ] | — | **Tugas manual user:** ganti password WiFi di router | — | — |
-| 2 | [ ] | BE | Siapa saja bisa mengendalikan pompa (`POST /api/control` tanpa login) | `src/app/api/control/route.ts:24` | |
+| 2 | [x] | BE | Siapa saja bisa mengendalikan pompa (`POST /api/control` tanpa login) | `src/app/api/control/route.ts:24` | CP-06, CP-07 (wajib isi `ADMIN_PASSWORD` & `AUTH_SECRET` di Vercel sebelum deploy) |
 | 3 | [ ] | BE+FW | Siapa saja bisa mengirim data sensor palsu (`POST /api/sensor` tanpa kunci alat) | `src/app/api/sensor/route.ts:81` | |
 | 4 | [x] | FW+FE | Pompa manual bisa menyala terus tanpa batas waktu; tombol OFF ikut terkunci saat alat offline | `esp32_hidroponik.ino:243-250`, `src/app/page.tsx:367` | CP-02, CP-03 (firmware perlu diuji di alat) |
 | 5 | [x] | BE | Pengaturan kembali ke default tanpa peringatan saat DB gangguan (fallback ke `mockDB`) | `src/lib/db/queries.ts:291-300` | CP-05 |
@@ -39,7 +39,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 | 11 | [ ] | FE | Dashboard menampilkan angka palsu (630,5 PPM, log "18 Nov") | `src/app/page.tsx:152-182, 410-426` | |
 | 12 | [ ] | FE | Polling boros: 3 request tiap 2–3,5 detik dan tetap jalan saat tab tidak dilihat | `src/app/page.tsx:189-193, 300-307` | |
 | 13 | [ ] | FW | ESP32 tidak memeriksa sertifikat HTTPS (`setInsecure`) | `esp32_hidroponik.ino:118` | |
-| 14 | [ ] | BE | Detail error mentah dikirim ke browser; `/api/init-db` terbuka untuk publik | `src/app/api/*`, `src/lib/db/queries.ts:105` | |
+| 14 | [~] | BE | Detail error mentah dikirim ke browser; `/api/init-db` terbuka untuk publik | `src/app/api/*`, `src/lib/db/queries.ts:105` | Sebagian di CP-06: `/api/control` & `/api/init-db` (kini POST khusus admin) tidak lagi membocorkan error. Sisa: `/api/sensor`, `/api/history`, nama env var di `initDatabase` |
 | 15 | [ ] | BE | Logika cooldown/siklus belum punya test | `src/app/api/sensor/route.ts` | |
 
 ## 🟢 Nice to have (merapikan)
