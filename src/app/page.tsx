@@ -10,6 +10,7 @@ import { StatusBanner } from '@/components/dashboard/StatusBanner';
 import { SensorChart } from '@/components/dashboard/SensorChart';
 import { PumpControlPanel } from '@/components/control/PumpControlPanel';
 import { CalibrationInfo } from '@/components/control/CalibrationInfo';
+import { ControlSummary } from '@/components/control/ControlSummary';
 import { Database, Cpu, X, Droplets, CheckCircle2 } from 'lucide-react';
 import { SystemControl } from '@/lib/types/hidroponik';
 import { ManualSafetyAlertModal } from '@/components/control/ManualSafetyAlertModal';
@@ -991,7 +992,8 @@ export default function DashboardPage() {
 
           {/* TAB 2: PENGATURAN & SAKLAR POMPA */}
           {activeTab === 'control' && (
-            <div className="space-y-4 max-w-4xl w-full mx-auto">
+            <div className="grid grid-cols-12 gap-4 lg:gap-6 items-start">
+              <div className="col-span-12 lg:col-span-8 min-w-0 max-w-4xl lg:max-w-none mx-auto w-full">
               <PumpControlPanel
                 control={controlState}
                 actualPumpActive={telemetry.actualPumpActive}
@@ -1010,14 +1012,29 @@ export default function DashboardPage() {
                 saveRef={pumpControlSaveRef}
                 discardRef={pumpControlDiscardRef}
               />
+              </div>
+
+              {/* Ringkasan kondisi di samping panel (desktop saja) */}
+              <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24">
+                <ControlSummary
+                  hasData={telemetry.hasData}
+                  ppm={telemetry.ppmStabil}
+                  targetMin={Number(controlState.target_ppm_min ?? 560)}
+                  targetMax={Number(controlState.target_ppm_max ?? 840)}
+                  isManualMode={isManualMode}
+                  isPumpActive={isPumpActive}
+                  cooldown={cooldown}
+                />
+              </aside>
             </div>
           )}
 
           {/* TAB 3: DATABASE LOG & CALIBRATION */}
           {activeTab === 'history' && (
-            <div className="space-y-5 sm:space-y-6 font-mono">
+            <div className="grid grid-cols-12 gap-5 sm:gap-6 items-start font-mono">
+              <div className="col-span-12 xl:col-span-4 xl:order-2 space-y-5 sm:space-y-6 xl:sticky xl:top-24">
               <div className="rounded-2xl border border-zinc-800 bg-[#121418] p-4 sm:p-6 text-zinc-100 shadow-lg">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div className="flex flex-col sm:flex-row xl:flex-col xl:items-start sm:items-center justify-between gap-3 mb-4">
                   <div>
                     <h2 className="text-xs font-bold tracking-wider text-white flex items-center gap-2">
                       <Database className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -1045,8 +1062,9 @@ export default function DashboardPage() {
                   </p>
                 )}
               </div>
+              </div>
 
-              <div className="rounded-2xl border border-zinc-800 bg-[#121418] p-4 sm:p-6 text-zinc-100 shadow-lg">
+              <div className="col-span-12 xl:col-span-8 xl:order-1 min-w-0 rounded-2xl border border-zinc-800 bg-[#121418] p-4 sm:p-6 text-zinc-100 shadow-lg">
                 <div className="mb-4">
                   <h2 className="text-xs font-bold tracking-wider text-white uppercase">RIWAYAT REKAM DATA SENSOR &amp; POMPA</h2>
                   <p className="text-xs text-zinc-300 mt-0.5 font-semibold">
@@ -1058,7 +1076,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div 
-                  className="overflow-auto max-h-[30rem] rounded-xl border border-zinc-800 bg-[#0d0f12] overscroll-contain"
+                  className="overflow-auto max-h-[30rem] lg:max-h-[calc(100vh-16rem)] rounded-xl border border-zinc-800 bg-[#0d0f12] overscroll-contain"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
                   <table className="w-full min-w-[580px] text-left text-xs">
@@ -1106,7 +1124,9 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <CalibrationInfo />
+              <div className="col-span-12 xl:order-3">
+                <CalibrationInfo />
+              </div>
             </div>
           )}
         </div>

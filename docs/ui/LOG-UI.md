@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-09 · Desktop halaman Pompa & Riwayat — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/control/ControlSummary.tsx` (baru), `src/app/page.tsx`
+- Apa yang berubah: Pompa (≥ 1024px): panel pompa 8 kolom + ringkasan kanan 4 kolom yang menempel (PPM saat ini, skala target min–max, mode, pompa, jeda) — hanya tampilan, tidak ada tombol baru. Riwayat (≥ 1280px): tabel 8 kolom + kartu status database 4 kolom, kalibrasi selebar penuh di bawah; tinggi tabel mengikuti layar. Urutan di HP tetap sama seperti sebelumnya.
+- Cara dicek : lint 0 error, tsc lolos; 1440px: Pompa & Riwayat dilihat; pop-up offline tetap muncul saat membuka Pompa dengan alat offline
+- Status push: belum
+
 ### UI-08 · Dashboard grid 12 kolom — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/app/page.tsx`
