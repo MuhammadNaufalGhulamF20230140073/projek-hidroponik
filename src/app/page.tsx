@@ -872,10 +872,12 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-12 gap-3.5 sm:gap-5 lg:gap-6">
                 {/* Kartu 1: Kadar Nutrisi Air (desktop lebar: 7 dari 12 kolom) */}
-                <div className="col-span-12 xl:col-span-7 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
-                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
-                    <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
-                      <Droplets className="h-4 w-4 text-brand-700" />
+                <div className="col-span-12 xl:col-span-7 rounded-2xl border border-brand-200/80 border-t-4 border-t-brand-700 bg-gradient-to-br from-brand-50/60 via-white to-accent-50/35 p-3.5 sm:p-5 xl:p-6 shadow-sm hover:shadow-md transition">
+                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-brand-100 pb-2.5 sm:pb-3">
+                    <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-brand-950 flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-700 text-white shadow-2xs">
+                        <Droplets className="h-4 w-4" />
+                      </span>
                       KADAR NUTRISI AIR (TDS)
                     </span>
                     
@@ -917,14 +919,14 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950">
+                      <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-brand-800">
                         {showValue(telemetry.ppmStabil.toFixed(1))}
                       </span>
-                      <span className="ml-1.5 sm:ml-2 font-mono text-xs sm:text-sm font-bold text-zinc-800">PPM</span>
+                      <span className="ml-1.5 sm:ml-2 font-mono text-xs sm:text-sm font-bold text-brand-700/80">PPM</span>
                     </div>
-                    <div className="text-right font-mono text-xs">
-                      <span className="text-zinc-700 block text-[10px] font-bold">DATA MENTAH</span>
-                      <span className="font-extrabold text-accent-700">{showValue(`${telemetry.ppmRaw.toFixed(1)} ppm`)}</span>
+                    <div className="text-right font-mono text-xs rounded-xl bg-accent-50 border border-accent-300/70 px-2.5 py-1.5">
+                      <span className="text-accent-950/70 block text-[10px] font-bold">DATA MENTAH</span>
+                      <span className="font-extrabold text-accent-950">{showValue(`${telemetry.ppmRaw.toFixed(1)} ppm`)}</span>
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-zinc-200 flex flex-col xs:flex-row xs:justify-between gap-1 font-mono text-xs text-zinc-900 font-bold">
@@ -938,19 +940,21 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Kartu 2: Sinyal Listrik Sensor & Suhu Air (desktop lebar: 5 dari 12 kolom) */}
-                <div className="col-span-12 xl:col-span-5 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
-                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
-                    <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
-                      <Cpu className="h-4 w-4 shrink-0 text-brand-700" />
+                <div className="col-span-12 xl:col-span-5 rounded-2xl border border-accent-300/70 border-t-4 border-t-accent-400 bg-gradient-to-br from-accent-50/45 via-white to-brand-50/30 p-3.5 sm:p-5 xl:p-6 shadow-sm hover:shadow-md transition">
+                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-accent-200/60 pb-2.5 sm:pb-3">
+                    <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-400 text-brand-950 shadow-2xs">
+                        <Cpu className="h-4 w-4 shrink-0" />
+                      </span>
                       SINYAL LISTRIK SENSOR &amp; SUHU
                     </span>
-                    <span className="shrink-0 rounded bg-brand-100 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-800 border border-brand-200">
+                    <span className="shrink-0 rounded-md bg-brand-700 px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow-2xs">
                       SENSOR AKTIF
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
-                      <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950">
+                      <span className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-brand-900">
                         {showValue(telemetry.voltage.toFixed(3))}
                       </span>
                       <span className="ml-1.5 sm:ml-2 font-mono text-xs sm:text-sm font-bold text-zinc-800">VOLT</span>
@@ -972,14 +976,19 @@ export default function DashboardPage() {
               </div>
 
               {/* Kartu 3: Grafik Perjalanan Nutrisi Air */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
-                <div className="mb-3 sm:mb-4">
-                  <h2 className="font-mono text-xs font-black tracking-wider text-zinc-950 uppercase">
-                    GRAFIK PERJALANAN NUTRISI AIR
-                  </h2>
-                  <p className="font-mono text-xs text-zinc-800 mt-0.5 font-bold">
-                    Riwayat pergerakan nutrisi &bull; {logs.length} data pemantauan terakhir
-                  </p>
+              <div className="rounded-2xl border border-brand-200/70 border-t-4 border-t-brand-700 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm">
+                <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-mono text-xs font-black tracking-wider text-brand-950 uppercase">
+                      GRAFIK PERJALANAN NUTRISI AIR
+                    </h2>
+                    <p className="font-mono text-xs text-zinc-700 mt-0.5 font-bold">
+                      Riwayat pergerakan nutrisi &bull; {logs.length} data pemantauan terakhir
+                    </p>
+                  </div>
+                  <span className="rounded-lg bg-brand-50 px-2.5 py-1 font-mono text-[10px] font-bold text-brand-800 ring-1 ring-brand-200">
+                    LIVE TELEMETRY
+                  </span>
                 </div>
                 <SensorChart
                   logs={logs}
@@ -1033,54 +1042,57 @@ export default function DashboardPage() {
           {activeTab === 'history' && (
             <div className="grid grid-cols-12 gap-5 sm:gap-6 items-start font-mono">
               <div className="col-span-12 xl:col-span-4 xl:order-2 space-y-5 sm:space-y-6 xl:sticky xl:top-24">
-              <div className="rounded-2xl border border-zinc-800 bg-[#121418] p-4 sm:p-6 text-zinc-100 shadow-lg">
+              <div className="rounded-2xl border border-brand-800 bg-gradient-to-br from-brand-900 to-brand-950 p-4 sm:p-6 text-zinc-100 shadow-lg">
                 <div className="flex flex-col sm:flex-row xl:flex-col xl:items-start sm:items-center justify-between gap-3 mb-4">
                   <div>
                     <h2 className="text-xs font-bold tracking-wider text-white flex items-center gap-2">
-                      <Database className="h-4 w-4 shrink-0 text-emerald-400" />
+                      <Database className="h-4 w-4 shrink-0 text-accent-400" />
                       STATUS PENYIMPANAN DATABASE
                     </h2>
-                    <p className="text-xs text-zinc-300 mt-0.5 font-semibold">
+                    <p className="text-xs text-white/75 mt-0.5 font-semibold">
                       Pusat Rekam Riwayat Data Sensor Hidroponik (Cloud Database)
                     </p>
                   </div>
                   <button
                     onClick={handleInitDatabase}
                     disabled={isInitializingDb}
-                    className="self-start sm:self-auto rounded border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-bold text-zinc-100 hover:bg-zinc-700 disabled:opacity-60 transition cursor-pointer"
+                    className="self-start sm:self-auto rounded-lg bg-accent-400 px-3 py-1.5 text-xs font-bold text-brand-950 hover:bg-accent-300 disabled:opacity-60 transition cursor-pointer shadow-xs"
                   >
                     {isInitializingDb ? 'MEMPROSES...' : 'PERIKSA TABEL'}
                   </button>
                 </div>
-                <p className="text-xs text-zinc-300 border-t border-zinc-800/80 pt-3 font-semibold">
-                  Tabel Tersedia: <span className="text-emerald-400 font-bold">sensor_logs (Riwayat)</span> &bull;{' '}
-                  <span className="text-emerald-400 font-bold">system_control (Aturan Kontrol)</span>.
+                <p className="text-xs text-white/80 border-t border-white/10 pt-3 font-semibold">
+                  Tabel Tersedia: <span className="text-accent-400 font-bold">sensor_logs (Riwayat)</span> &bull;{' '}
+                  <span className="text-accent-400 font-bold">system_control (Aturan Kontrol)</span>.
                 </p>
                 {dbInitMessage && (
-                  <p className="text-xs text-emerald-300 mt-2 font-semibold">
+                  <p className="text-xs text-accent-300 mt-2 font-semibold">
                     {dbInitMessage}
                   </p>
                 )}
               </div>
               </div>
 
-              <div className="col-span-12 xl:col-span-8 xl:order-1 min-w-0 rounded-2xl border border-zinc-800 bg-[#121418] p-4 sm:p-6 text-zinc-100 shadow-lg">
+              <div className="col-span-12 xl:col-span-8 xl:order-1 min-w-0 rounded-2xl border border-brand-800 bg-brand-950 p-4 sm:p-6 text-zinc-100 shadow-lg">
                 <div className="mb-4">
-                  <h2 className="text-xs font-bold tracking-wider text-white uppercase">RIWAYAT REKAM DATA SENSOR &amp; POMPA</h2>
-                  <p className="text-xs text-zinc-300 mt-0.5 font-semibold">
+                  <h2 className="text-xs font-bold tracking-wider text-white uppercase flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent-400" />
+                    RIWAYAT REKAM DATA SENSOR &amp; POMPA
+                  </h2>
+                  <p className="text-xs text-white/75 mt-0.5 font-semibold">
                     Catatan riwayat kondisi nutrisi dan pompa (data terbaru di atas)
                   </p>
-                  <p className="text-[10px] text-zinc-400 sm:hidden block mt-1 font-sans">
+                  <p className="text-[10px] text-accent-300 sm:hidden block mt-1 font-sans">
                     💡 Geser ke samping untuk kolom lain &bull; Scroll atas/bawah untuk riwayat lengkap ({logs.length} data)
                   </p>
                 </div>
 
                 <div 
-                  className="overflow-auto max-h-[30rem] lg:max-h-[calc(100vh-16rem)] rounded-xl border border-zinc-800 bg-[#0d0f12] overscroll-contain"
+                  className="overflow-auto max-h-[30rem] lg:max-h-[calc(100vh-16rem)] rounded-xl border border-white/10 bg-[#00120b] overscroll-contain"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
                   <table className="w-full min-w-[580px] text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-[#121418] border-b border-zinc-800 text-zinc-300 font-bold shadow-xs">
+                    <thead className="sticky top-0 z-10 bg-brand-900 border-b border-white/10 text-accent-300 font-bold shadow-xs">
                       <tr>
                         <th className="p-3 whitespace-nowrap">NO</th>
                         <th className="p-3 whitespace-nowrap">WAKTU</th>

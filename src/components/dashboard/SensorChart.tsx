@@ -253,9 +253,9 @@ export function SensorChart({ logs = [], targetMin, targetMax }: SensorChartProp
               <defs>
                 {/* Gradient area bawah kurva PPM Stabil */}
                 <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#004029" stopOpacity="0.25" />
-                  <stop offset="65%" stopColor="#004029" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#004029" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#004029" stopOpacity="0.38" />
+                  <stop offset="60%" stopColor="#004029" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#F6B800" stopOpacity="0.02" />
                 </linearGradient>
 
                 {/* Filter drop shadow titik hovered */}

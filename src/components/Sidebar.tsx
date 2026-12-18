@@ -81,16 +81,16 @@ export function Sidebar({
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[86vw] flex-col bg-white shadow-2xl ring-1 ring-zinc-900/5 animate-slide-in-left pt-safe pb-safe"
+        className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[86vw] flex-col bg-gradient-to-b from-brand-700 via-brand-800 to-brand-950 text-white shadow-2xl ring-1 ring-white/10 animate-slide-in-left pt-safe pb-safe"
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
           <BrandBlock />
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Tutup menu"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -113,7 +113,7 @@ export function Sidebar({
           />
         </div>
 
-        <div className="border-t border-zinc-100 px-3 py-3">
+        <div className="border-t border-white/10 px-3 py-3">
           <AccountRow
             adminAuthConfigured={adminAuthConfigured}
             isAdmin={isAdmin}
@@ -121,7 +121,7 @@ export function Sidebar({
             onRefresh={onRefresh}
             isRefreshing={isRefreshing}
           />
-          <p className="px-3 pt-3 text-[11px] text-zinc-400">&copy; 2026 Bagasi Hidroponik</p>
+          <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi Hidroponik</p>
         </div>
       </aside>
     </div>

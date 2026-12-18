@@ -107,7 +107,8 @@ html {
 }
 
 body {
-  background: var(--background);
+  background: linear-gradient(180deg, #edf6f1 0%, #f5f8f6 52%, #fefaf0 100%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans-app), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "tnum" 1, "cv11" 1;

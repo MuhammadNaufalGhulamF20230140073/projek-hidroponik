@@ -26,10 +26,12 @@ export function StatusBanner({
     return (
       <div
         suppressHydrationWarning
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-mono shadow-xs transition-all border-brand-200 bg-brand-50 text-brand-950"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-brand-200 border-l-4 border-l-brand-700 bg-gradient-to-r from-brand-50 via-white to-brand-50/40 px-4 py-3 text-xs font-mono shadow-xs transition-all text-brand-950"
       >
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="h-4 w-4 text-brand-700 shrink-0" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-white shadow-2xs">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
           <span className="font-black tracking-tight text-brand-950">
             [BATAS MAKSIMAL] &bull; Nutrisi Mencukupi / Di Atas Target
           </span>
@@ -50,10 +52,12 @@ export function StatusBanner({
     return (
       <div
         suppressHydrationWarning
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-mono shadow-xs transition-all border-accent-400 bg-accent-50 text-accent-950"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-accent-300 border-l-4 border-l-accent-400 bg-gradient-to-r from-accent-50 via-white to-accent-50/40 px-4 py-3 text-xs font-mono shadow-xs transition-all text-accent-950"
       >
         <div className="flex items-center gap-2.5">
-          <Timer className="h-4 w-4 text-accent-700 shrink-0 animate-pulse" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-400 text-accent-950 shadow-2xs">
+            <Timer className="h-4 w-4 animate-pulse" />
+          </span>
           <span className="font-black tracking-tight text-accent-950">
             [JEDA PELARUTAN] &bull; Pompa Dijeda (Sisa: {remainingStr})
           </span>
@@ -70,10 +74,12 @@ export function StatusBanner({
     return (
       <div
         suppressHydrationWarning
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-mono shadow-xs transition-all border-accent-400 bg-accent-50 text-accent-950"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-accent-300 border-l-4 border-l-accent-400 bg-gradient-to-r from-accent-50 via-white to-accent-50/40 px-4 py-3 text-xs font-mono shadow-xs transition-all text-accent-950"
       >
         <div className="flex items-center gap-2.5">
-          <AlertCircle className="h-4 w-4 text-accent-700 shrink-0" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-400 text-accent-950 shadow-2xs">
+            <AlertCircle className="h-4 w-4" />
+          </span>
           <span className="font-black tracking-tight text-accent-950">
             [NUTRISI KURANG] &bull; Di Bawah Target Minimum
           </span>
@@ -89,10 +95,12 @@ export function StatusBanner({
   return (
     <div
       suppressHydrationWarning
-      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-mono shadow-xs transition-all border-brand-200 bg-brand-50 text-brand-950"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-brand-200 border-l-4 border-l-brand-700 bg-gradient-to-r from-brand-50 via-white to-brand-50/40 px-4 py-3 text-xs font-mono shadow-xs transition-all text-brand-950"
     >
       <div className="flex items-center gap-2.5">
-        <CheckCircle2 className="h-4 w-4 text-brand-700 shrink-0" />
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-white shadow-2xs">
+          <CheckCircle2 className="h-4 w-4" />
+        </span>
         <span className="font-black tracking-tight text-brand-950">
           [KONDISI BAIK] &bull; Kadar Nutrisi Ideal
         </span>

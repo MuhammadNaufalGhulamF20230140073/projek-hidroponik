@@ -33,9 +33,9 @@ export function DesktopSidebar({
   return (
     <aside
       aria-label="Sidebar"
-      className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-zinc-200/80 bg-white lg:flex"
+      className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-brand-900 bg-gradient-to-b from-brand-700 via-brand-800 to-brand-950 text-white shadow-xl lg:flex"
     >
-      <div className="flex h-16 items-center border-b border-zinc-100 px-5">
+      <div className="flex h-16 items-center border-b border-white/10 px-5">
         <BrandBlock />
       </div>
 
@@ -49,9 +49,9 @@ export function DesktopSidebar({
         />
       </div>
 
-      <div className="border-t border-zinc-100 px-3 py-3">
+      <div className="border-t border-white/10 px-3 py-3">
         <AccountRow adminAuthConfigured={adminAuthConfigured} isAdmin={isAdmin} onAdminClick={onAdminClick} />
-        <p className="px-3 pt-3 text-[11px] text-zinc-400">&copy; 2026 Bagasi Hidroponik · IoT Dashboard</p>
+        <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi Hidroponik · IoT Dashboard</p>
       </div>
     </aside>
   );
