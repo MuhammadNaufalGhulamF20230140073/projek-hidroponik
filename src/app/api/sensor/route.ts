@@ -4,6 +4,7 @@ import { checkDevice } from '@/lib/security/auth';
 import { getClientIp, handleRouteError, jsonError, readJsonObject } from '@/lib/security/http';
 import { rateLimit } from '@/lib/security/rateLimit';
 import { parseSensorInput } from '@/lib/security/validate';
+import { getCooldownSettings, getCooldownStatus, planCooldownOnReport } from '@/lib/cooldown';
 
 /**
  * GET /api/sensor
@@ -20,33 +21,12 @@ export async function GET() {
     const diffSeconds = logTime > 0 ? Math.round((nowServer - logTime) / 1000) : 9999;
     const is_online = Boolean(latest && diffSeconds >= 0 && diffSeconds <= 15);
 
-    // 2. Hitung sisa waktu Cooldown & Batasan Siklus (Rate Limiting)
-    let is_in_cooldown = false;
-    let cooldown_remaining_seconds = 0;
-    const isCooldownEnabled = control.cooldown_enabled !== false;
-    const cooldownTotalSeconds = Math.max(1, (control.cooldown_minutes || 60)) * 60;
-    const maxCycles = Math.max(1, control.cooldown_max_cycles || 1);
-    let currentCycles = control.cycle_count || 0;
-
-    if (isCooldownEnabled) {
-      const windowStartMs = control.window_started_at
-        ? new Date(control.window_started_at).getTime()
-        : (control.last_dosing_at ? new Date(control.last_dosing_at).getTime() : 0);
-
-      if (windowStartMs > 0) {
-        const elapsedSeconds = Math.max(0, Math.round((nowServer - windowStartMs) / 1000));
-        if (elapsedSeconds < cooldownTotalSeconds) {
-          if (currentCycles >= maxCycles) {
-            is_in_cooldown = true;
-            cooldown_remaining_seconds = cooldownTotalSeconds - elapsedSeconds;
-          }
-        } else {
-          // Jendela waktu jeda sudah selesai, jatah siklus kembali segar (0 terpakai)
-          currentCycles = 0;
-          control.cycle_count = 0;
-          control.window_started_at = undefined;
-        }
-      }
+    // 2. Hitung sisa waktu Cooldown & Batasan Siklus (logika di src/lib/cooldown.ts)
+    const status = getCooldownStatus(control, nowServer);
+    if (status.windowExpired) {
+      // Jendela waktu jeda sudah selesai, jatah siklus kembali segar (0 terpakai)
+      control.cycle_count = 0;
+      control.window_started_at = undefined;
     }
 
     // 3. Status pompa yang selaras dengan mode operasi (cegah flicker delay status tunda saat mode manual)
@@ -62,12 +42,12 @@ export async function GET() {
       is_online,
       last_seen_seconds: diffSeconds,
       cooldown: {
-        enabled: isCooldownEnabled,
-        is_in_cooldown,
-        remaining_seconds: cooldown_remaining_seconds,
-        remaining_minutes: Math.ceil(cooldown_remaining_seconds / 60),
-        max_cycles: maxCycles,
-        current_cycles: currentCycles,
+        enabled: status.enabled,
+        is_in_cooldown: status.isInCooldown,
+        remaining_seconds: status.remainingSeconds,
+        remaining_minutes: Math.ceil(status.remainingSeconds / 60),
+        max_cycles: status.maxCycles,
+        current_cycles: status.currentCycles,
       },
     });
   } catch (error: unknown) {
@@ -108,77 +88,17 @@ export async function POST(req: Request) {
     });
 
     let control = await getSystemControl();
-    const isCooldownEnabled = control.cooldown_enabled !== false;
-    const cooldownTotalSeconds = Math.max(1, (control.cooldown_minutes || 60)) * 60;
-    const maxCycles = Math.max(1, control.cooldown_max_cycles || 1);
-    const nowServerPost = Date.now();
+    const settings = getCooldownSettings(control);
 
-    // Hitung apakah saat ini sedang dalam cooldown & batas siklus
-    let isCurrentlyInCooldown = false;
-    let cooldown_remaining_seconds = 0;
-
-    if (isCooldownEnabled) {
-      let windowStartMs = control.window_started_at
-        ? new Date(control.window_started_at).getTime()
-        : (control.last_dosing_at ? new Date(control.last_dosing_at).getTime() : 0);
-      let elapsed = windowStartMs > 0 ? Math.max(0, Math.round((nowServerPost - windowStartMs) / 1000)) : 999999;
-      let currentCycles = control.cycle_count || 0;
-
-      // Reset jika durasi periode jendela waktu sudah selesai
-      if (windowStartMs > 0 && elapsed >= cooldownTotalSeconds) {
-        currentCycles = 0;
-        windowStartMs = 0;
-        elapsed = 999999;
-        control = await updatePumpControl({
-          cycle_count: 0,
-          window_started_at: null,
-        });
-      }
-
-      // Siklus hanya dihitung dari tanda resmi ESP32 (dosingStarted / dosingCompleted),
-      // yang dikirim khusus saat dosing OTOMATIS. Dulu perubahan status pompa ON -> OFF juga
-      // dihitung, sehingga pindah Manual -> Auto saat pompa menyala terhitung 1 siklus dan
-      // bisa langsung mengunci cooldown (perbaikan audit #8).
-      const pumpJustStarted = dosing_started && control.pump_mode === 'auto';
-      // SIKLUS HANYA DIHITUNG KETIKA SELESAI (HIDUP -> MATI):
-      const pumpJustFinished = dosing_completed && control.pump_mode === 'auto';
-
-      // 1. Jika pompa baru saja mulai hidup di awal periode baru:
-      if (pumpJustStarted) {
-        if (windowStartMs === 0 || elapsed >= cooldownTotalSeconds) {
-          windowStartMs = nowServerPost;
-          elapsed = 0;
-          control = await updatePumpControl({
-            window_started_at: new Date().toISOString(),
-            last_dosing_at: new Date().toISOString(),
-          });
-        }
-      }
-
-      // 2. Jika pompa baru saja selesai mati setelah menyala (HIDUP -> MATI = 1x SIKLUS):
-      if (pumpJustFinished) {
-        const newCycles = currentCycles + 1;
-        currentCycles = newCycles;
-        const willLock = newCycles >= maxCycles;
-
-        control = await updatePumpControl({
-          cycle_count: newCycles,
-          last_dosing_at: new Date().toISOString(),
-          ...(windowStartMs === 0 ? { window_started_at: new Date().toISOString() } : {}),
-        });
-
-        if (willLock) {
-          isCurrentlyInCooldown = true;
-          cooldown_remaining_seconds = Math.max(0, cooldownTotalSeconds - elapsed);
-        }
-      } else if (currentCycles >= maxCycles && windowStartMs > 0 && elapsed < cooldownTotalSeconds) {
-        // Jika jatah sudah habis dan belum waktunya reset:
-        // Catatan: Jika pompa saat ini masih aktif memompa, jangan kunci paksa agar dapat menyelesaikan targetnya
-        if (!isPumpNowOn) {
-          isCurrentlyInCooldown = true;
-          cooldown_remaining_seconds = Math.max(0, cooldownTotalSeconds - elapsed);
-        }
-      }
+    // Hitung cooldown & jatah siklus (logika di src/lib/cooldown.ts), lalu simpan berurutan.
+    // Siklus hanya dihitung dari tanda resmi dosing OTOMATIS ESP32 (perbaikan audit #8).
+    const plan = planCooldownOnReport(
+      control,
+      { isPumpOn: isPumpNowOn, dosingStarted: dosing_started, dosingCompleted: dosing_completed },
+      Date.now()
+    );
+    for (const update of plan.updates) {
+      control = await updatePumpControl(update);
     }
 
     return NextResponse.json({
@@ -192,11 +112,11 @@ export async function POST(req: Request) {
         target_ppm_min: Number(control.target_ppm_min ?? 560),
         target_ppm_max: Number(control.target_ppm_max ?? 840),
         cooldown_minutes: Number(control.cooldown_minutes ?? 60),
-        cooldown_enabled: isCooldownEnabled,
-        cooldown_max_cycles: maxCycles,
+        cooldown_enabled: settings.enabled,
+        cooldown_max_cycles: settings.maxCycles,
         cycle_count: Number(control.cycle_count ?? 0),
-        in_cooldown: isCurrentlyInCooldown,
-        cooldown_remaining_seconds: cooldown_remaining_seconds,
+        in_cooldown: plan.inCooldown,
+        cooldown_remaining_seconds: plan.remainingSeconds,
       },
     });
   } catch (error: unknown) {

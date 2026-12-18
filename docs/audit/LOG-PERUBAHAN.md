@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-19 · Logika cooldown dipisah + test otomatis  —  18 Des 2026
+- Temuan     : #15
+- Izin dari  : user, "Lanjut ke #15" → pilih "Node bawaan, tanpa paket" → "Ya, commit lokal"
+- File diubah: `src/lib/cooldown.ts` (baru), `src/app/api/sensor/route.ts`, `tests/cooldown.test.mjs` (baru), `package.json`
+- Apa yang berubah: Perhitungan cooldown / jatah siklus dipindah dari route `/api/sensor` ke `src/lib/cooldown.ts` (tanpa import & tanpa database): `getCooldownSettings`, `getCooldownStatus` (dashboard/GET), `planCooldownOnReport` (laporan ESP32/POST). Route tetap menyimpan hasilnya ke database dengan urutan yang sama. Ditambah 15 test + skrip `npm test` (`node --test`, bawaan Node, tanpa paket baru; butuh Node 22.18+).
+- Cara dicek : Route lama vs baru dijalankan dengan jam palsu melalui 34 langkah (8 skenario: 1 & 2 siklus, reset periode, pompa masih nyala, mode manual, cooldown mati, data lama, periode berjalan): hasil identik, termasuk isi database dan jawaban ke ESP32/dashboard. `npm test`: 15 lulus, 0 gagal, 1 todo. Tiga kesalahan yang sengaja dibuat di salinan sementara semuanya tertangkap test. `tsc` bersih; lint ketiga file bersih.
+- Temuan baru (belum diperbaiki, dicatat sebagai test todo): jika laporan "dosing selesai" datang tanpa laporan "dosing mulai" sebelumnya, jawaban ke ESP32 berisi `in_cooldown: true` tetapi sisa waktu 0 detik (dashboard menunjukkan 60 menit). Dampak kecil: ESP32 tetap terkunci selama server bilang in_cooldown, dan kiriman berikutnya sudah benar.
+- Commit     : commit "test(cooldown): CP-19 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-18 · Jawaban /api/init-db tanpa daftar nama env var  —  18 Des 2026
 - Temuan     : #14 (sisa terakhir; bagian lain sudah di CP-06 & CP-08)
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
