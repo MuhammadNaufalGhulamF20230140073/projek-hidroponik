@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 /**
  * Autentikasi:
@@ -20,12 +20,30 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
+/**
+ * Kunci tanda tangan cookie sesi (perbaikan audit ulang R7):
+ * - Production WAJIB punya AUTH_SECRET. Dulu, bila kosong, password admin dipakai sebagai kunci,
+ *   sehingga cookie sesi yang bocor bisa dipakai menebak password tanpa batas percobaan.
+ *   (Di komputer lokal / development, password masih boleh dipakai sebagai cadangan.)
+ * - Sidik (hash) ADMIN_PASSWORD ikut masuk kunci: mengganti password = semua sesi lama tidak berlaku.
+ */
 function getSessionSecret(): string | null {
-  return process.env.AUTH_SECRET || process.env.ADMIN_PASSWORD || null;
+  const password = process.env.ADMIN_PASSWORD;
+  const secret = process.env.AUTH_SECRET || (isProduction ? null : password);
+  if (!password || !secret) return null;
+  const passwordFingerprint = createHash('sha256').update(password).digest('hex');
+  return `${secret}.${passwordFingerprint}`;
 }
 
 export function isAdminAuthConfigured(): boolean {
   return Boolean(process.env.ADMIN_PASSWORD);
+}
+
+/** Pesan jika login admin belum bisa dipakai karena pengaturan server belum lengkap; null = siap. */
+export function getAdminAuthProblem(): string | null {
+  if (!process.env.ADMIN_PASSWORD) return 'Login admin belum dikonfigurasi di server (ADMIN_PASSWORD).';
+  if (!getSessionSecret()) return 'Kunci sesi belum dikonfigurasi di server (AUTH_SECRET).';
+  return null;
 }
 
 export function verifyAdminPassword(password: string): boolean {
@@ -74,6 +92,9 @@ export function checkAdmin(req: Request): AdminCheck {
     if (!isProduction) return { ok: true };
     return { ok: false, status: 503, error: 'Login admin belum dikonfigurasi di server (ADMIN_PASSWORD).' };
   }
+
+  const problem = getAdminAuthProblem();
+  if (problem) return { ok: false, status: 503, error: problem };
 
   const token = readCookie(req, SESSION_COOKIE);
   if (!isValidSessionToken(token)) {

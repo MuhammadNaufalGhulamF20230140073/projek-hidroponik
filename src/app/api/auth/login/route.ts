@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   SESSION_COOKIE,
   createSessionToken,
-  isAdminAuthConfigured,
+  getAdminAuthProblem,
   sessionCookieOptions,
   verifyAdminPassword,
 } from '@/lib/security/auth';
@@ -17,8 +17,10 @@ export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
 
-    if (!isAdminAuthConfigured()) {
-      return jsonError(503, 'Login admin belum dikonfigurasi di server (ADMIN_PASSWORD).');
+    // ADMIN_PASSWORD dan (di production) AUTH_SECRET wajib ada (perbaikan audit ulang R7)
+    const authProblem = getAdminAuthProblem();
+    if (authProblem) {
+      return jsonError(503, authProblem);
     }
 
     const limit = rateLimit(`login:${getClientIp(req)}`, 5, 15 * 60_000);

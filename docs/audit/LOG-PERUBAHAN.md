@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-31 · Sesi admin: AUTH_SECRET wajib, ganti password = sesi lama batal  —  18 Des 2026
+- Temuan     : R7 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R7" → "Ya, commit lokal"
+- File diubah: `src/lib/security/auth.ts`, `src/app/api/auth/login/route.ts`
+- Apa yang berubah: Di production, kunci tanda tangan cookie sesi hanya dari `AUTH_SECRET` (dulu memakai password admin bila kosong). Tanpa `AUTH_SECRET`, login dan kontrol menjawab 503 "Kunci sesi belum dikonfigurasi di server (AUTH_SECRET)". Sidik (hash) `ADMIN_PASSWORD` ikut masuk kunci, jadi mengganti password membatalkan semua sesi lama. Di komputer lokal password tetap boleh jadi cadangan. Tombol Keluar tetap hanya menghapus cookie di browser itu (pembatalan per-token butuh tabel sesi — sengaja tidak dibuat).
+- Cara dicek : `tsc` bersih; lint `src` 0 error; `next build` lolos; `npm test` 16 lulus. Skrip uji 6 skenario: production tanpa AUTH_SECRET → 503; production lengkap → sesi sah; password diganti → sesi lama 401; cookie bentuk lama → ditolak; lokal tanpa AUTH_SECRET → bisa login; lokal tanpa password → terbuka.
+- Dampak deploy: `AUTH_SECRET` wajib diisi di Vercel sebelum deploy; admin yang sedang login perlu masuk ulang sekali.
+- Commit     : commit "fix(security): CP-31 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-30 · Laporan sensor: satu simpanan cooldown, tanpa baca ulang  —  18 Des 2026
 - Temuan     : R6 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R6" → "Ya, commit lokal"
