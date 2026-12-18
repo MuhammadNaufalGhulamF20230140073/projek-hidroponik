@@ -47,8 +47,8 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 
 ## 🧩 Tahap 3 — Layout server + warna & font lokal (19 Des 2026)
 
-Branch lokal **`rafa/ui-v3`** dari `origin/main` (83b8f93: layout v1 + gaya rekan dengan palet #004029/#F6B800/#932520 dan font Plus Jakarta Sans). **Tidak di-push.**
-Permintaan user: suka warna & font versi lokal (v2), tapi suka layout & bentuk versi server.
+Branch lokal **`rafa/ui-v3`** dari `origin/main` (83b8f93: layout v1 + gaya rekan dengan palet #004029/#F6B800/#932520 dan font Plus Jakarta Sans).
+Permintaan user: suka warna & font versi lokal (v2), tapi suka layout & bentuk versi server. **Sudah di-push ke `main` 19 Des 2026 atas permintaan user.**
 
 | CP | Status | Isi |
 |----|--------|-----|
