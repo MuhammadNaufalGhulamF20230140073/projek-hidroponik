@@ -13,6 +13,9 @@
     - Cooldown TIDAK AKAN di-reset saat pompa mati, hidup, atau saat user mengubah angka!
     - Dosing hanya dimulai jika sensor TDS terbaca stabil >= 10 detik; jika sensor
       tidak terbaca (probe lepas/kering), pompa ditahan / dimatikan.
+    - Setelah ESP32 menyala ulang, dosing menunggu balasan server pertama (status
+      cooldown asli). Jika server tak terjangkau, dosing offline baru diizinkan
+      setelah ESP32 menyala selama 1 masa jeda (bawaan 60 menit).
  2. Mode MANUAL:
     - Saklar pompa mengikuti tombol ON / OFF di Web Dashboard secara realtime.
     - Pengaman: pompa mati sendiri setelah 10 menit menyala, atau jika 30 detik
@@ -161,6 +164,15 @@ bool sedangDosing            = false; // Sedang dalam siklus memompa nutrisi hin
 unsigned long waktuMulaiSiklus = 0;   // Timestamp millis saat siklus pemompaan DIMULAI (Rate Limiter)
 bool serverInCooldown       = false; // Status cooldown dari server Vercel
 int serverCooldownRemaining = 0;     // Sisa detik cooldown dari server Vercel
+
+// Pengaman setelah ESP32 menyala ulang (perbaikan audit ulang R12):
+// Setelah restart, ESP32 belum tahu mode, ambang, dan status cooldown dari server. Dulu ia bisa
+// langsung dosing di putaran pertama walau server masih dalam masa jeda (cooldown terlewati).
+// - Dosing otomatis baru boleh MULAI setelah ada balasan 200 pertama dari server sejak menyala.
+// - Cadangan jika server tak bisa dihubungi: setelah ESP32 menyala selama cooldownMinutes
+//   (bawaan 60 menit) tanpa sinkron, dosing offline diizinkan (siklus sebelum restart pasti
+//   sudah lewat minimal satu masa jeda).
+bool sudahSinkron           = false; // true setelah balasan 200 pertama sejak ESP32 menyala
 
 bool laporanMulaiDosing     = false; // Flag lapor ke Vercel: siklus baru saja mulai
 bool laporanDosingSelesai    = false; // Flag lapor ke Vercel: target tercapai, pompa mati
@@ -371,6 +383,12 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
       }
     }
 
+    // Mode, ambang, dan status cooldown sudah diketahui dari server (R12)
+    if (!sudahSinkron) {
+      sudahSinkron = true;
+      Serial.println("[SINKRON] Data server diterima. Dosing otomatis diizinkan.");
+    }
+
     // 5. Jika mode MANUAL: Eksekusi tombol Saklar Web langsung & cetek seketika!
     if (modeOperasi == "manual") {
       bool serverPumpState = (response.indexOf("\"state\":true") != -1);
@@ -487,6 +505,10 @@ void loop() {
   sensorSah = sensorSahSekarang;
   bool sensorSiap = sensorSah && (millis() - waktuSensorSahMulai >= SENSOR_STABIL_MS);
 
+  // 6c. Sudah sinkron dengan server, atau cadangan offline setelah satu masa jeda sejak menyala (R12)
+  bool cadanganOffline = (millis() >= (unsigned long)cooldownMinutes * 60UL * 1000UL);
+  bool sinkronSiap = sudahSinkron || cadanganOffline;
+
   // 7. KONTROL POMPA NUTRISI OTOMATIS:
   //    Rate Limiter: Maksimal 1 siklus pemompaan per periode cooldown (misal 60 menit)
   float batasTargetMax = (targetPpmMax > targetPpmMin) ? targetPpmMax : targetPpmMin;
@@ -545,8 +567,9 @@ void loop() {
         }
       } else {
         // COOLDOWN SELESAI / SIAP SIKLUS:
-        if (!sensorSiap) {
-          // Sensor tidak terbaca / belum stabil 10 detik (R11): jangan mulai dosing, pompa tetap mati
+        if (!sensorSiap || !sinkronSiap) {
+          // Sensor tidak terbaca / belum stabil 10 detik (R11), atau belum ada data server sejak
+          // menyala (R12): jangan mulai dosing, pompa tetap mati
           if (pompaAktif) {
             kontrolPompa(false);
           }
@@ -617,6 +640,8 @@ void loop() {
       Serial.print(" [SENSOR TIDAK TERBACA -> Dosing Ditahan]");
     } else if (!sensorSiap) {
       Serial.print(" [Sensor Stabilisasi 10 dtk -> Dosing Ditahan]");
+    } else if (!sinkronSiap) {
+      Serial.print(" [Menunggu data server -> Dosing Ditahan]");
     } else {
       Serial.printf(" [Siap Siklus Baru jika < %.0f PPM]", targetPpmMin);
     }

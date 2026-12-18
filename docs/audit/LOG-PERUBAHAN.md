@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-37 · Firmware: dosing menunggu data server setelah menyala ulang  —  18 Des 2026
+- Temuan     : R12 (audit ulang ke-2)
+- Izin dari  : user, "Ya, usulkan R12" → "ok ususlan A" → "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: Tanda baru `sudahSinkron` (true setelah balasan 200 pertama sejak menyala). Dosing otomatis baru boleh mulai setelah sinkron; jika server tak terjangkau, dosing offline diizinkan setelah ESP32 menyala selama `cooldownMinutes` (bawaan 60 menit). Pesan baru di Serial Monitor. Server, mode manual, dan cooldown tidak berubah (usulan B — server ikut menolak dosing saat jatah habis — tidak dipilih).
+- Cara dicek : **Belum di-compile**; diff dibaca ulang. User perlu Verify & upload, lalu uji di alat (mode Auto, PPM < min): (1) picu 1 siklus sampai cooldown, cabut-colok listrik ESP32 → Serial "Menunggu data server" lalu "[SINKRON]" + status Cooldown, pompa tetap mati; (2) router mati + restart ESP32 → pompa tetap mati sampai 60 menit.
+- Batasan   : restart tepat saat dosing → siklus itu tidak terhitung di server, sehingga 1 dosing lagi bisa terjadi (masih dalam aturan jatah). Jeda offline memakai nilai bawaan 60 menit, bukan nilai web.
+- Commit     : commit "fix(firmware): CP-37 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-36 · Firmware: dosing ditahan saat sensor tidak terbaca  —  18 Des 2026
 - Temuan     : R11 (audit ulang ke-2)
 - Izin dari  : user, "Ya, usulkan R11" → "Ya, kerjakan R11" → "Ya, commit lokal"
