@@ -63,7 +63,7 @@ Hasil pengecekan: `tsc`, `next build`, `npm test` (16/16) lolos; `npm audit --om
 | R3 | [x] | BE | 🟡 Tanpa header anti-clickjacking (`X-Frame-Options` / CSP `frame-ancestors`); `X-Powered-By` terkirim | `next.config.ts` | CP-27 (dicek lewat hasil build, belum di server berjalan) |
 | R4 | [x] | BE+FE | 🟡 Error baca database disembunyikan → web menampilkan "alat offline" & riwayat kosong | `src/lib/db/queries.ts:236, 259`  | CP-28 (belum dicoba dengan error database asli) |
 | R5 | [x] | BE | 🟡 Fallback `@vercel/postgres` → Neon Pool bisa menyimpan data dobel | `src/lib/db/queries.ts:18-25` | CP-29 (wajib Node.js 22+ di Vercel; belum dicoba di DB asli) |
-| R6 | [ ] | BE | 🟡 Satu laporan sensor memicu ±8 query (tiap update membaca ulang pengaturan) | `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts` | |
+| R6 | [x] | BE | 🟡 Satu laporan sensor memicu ±8 query (tiap update membaca ulang pengaturan) | `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts` | CP-30 (kini 2–3 query; belum dicoba di DB asli) |
 | R7 | [ ] | BE | 🟡 Kunci sesi memakai password admin bila `AUTH_SECRET` kosong; logout tidak membatalkan token (12 jam) | `src/lib/security/auth.ts:23-25` | |
 | R8 | [ ] | BE | 🟡 `handleRouteError` ikut menangkap error internal Next (`NEXT_PRERENDER_INTERRUPTED` di log build) | `src/lib/security/http.ts:25` | |
 | R9 | [ ] | FE | 🟢 Kode tidak terpakai: `DashboardHeader`, `TDSMetricCard`, `VoltageCard`, `ui/Button`, `lib/utils/hydroCalc.ts`, `lib/utils/error.ts`, 3 tipe, 5 svg template, prop `targetTabName` | `src/`, `public/` | |

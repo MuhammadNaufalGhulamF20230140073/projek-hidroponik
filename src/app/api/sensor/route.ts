@@ -92,15 +92,19 @@ export async function POST(req: Request) {
     let control = await getSystemControl();
     const settings = getCooldownSettings(control);
 
-    // Hitung cooldown & jatah siklus (logika di src/lib/cooldown.ts), lalu simpan berurutan.
+    // Hitung cooldown & jatah siklus (logika di src/lib/cooldown.ts).
     // Siklus hanya dihitung dari tanda resmi dosing OTOMATIS ESP32 (perbaikan audit #8).
     const plan = planCooldownOnReport(
       control,
       { isPumpOn: isPumpNowOn, dosingStarted: dosing_started, dosingCompleted: dosing_completed },
       Date.now()
     );
-    for (const update of plan.updates) {
-      control = await updatePumpControl(update);
+    // Semua perubahan digabung jadi SATU simpanan (perbaikan audit ulang R6). Hasilnya sama dengan
+    // menyimpan berurutan: tiap kolom berakhir dengan nilai terakhirnya. Pengaturan yang sudah dibaca
+    // di atas dipakai ulang, jadi tidak dibaca lagi dari database.
+    if (plan.updates.length > 0) {
+      const merged = Object.assign({}, ...plan.updates);
+      control = await updatePumpControl(merged, control);
     }
 
     return NextResponse.json({

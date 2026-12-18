@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-30 · Laporan sensor: satu simpanan cooldown, tanpa baca ulang  —  18 Des 2026
+- Temuan     : R6 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R6" → "Ya, commit lokal"
+- File diubah: `src/app/api/sensor/route.ts`, `src/lib/db/queries.ts`
+- Apa yang berubah: Perubahan cooldown dari satu laporan ESP32 digabung jadi satu simpanan (nilai akhir tiap kolom sama dengan menyimpan berurutan). `updatePumpControl` boleh menerima pengaturan yang baru dibaca sehingga tidak membaca database lagi; pemanggil lain tidak berubah. Logika `cooldown.ts` tidak berubah.
+- Cara dicek : `tsc` bersih; lint `src` 0 error; `next build` lolos; `npm test` 16 lulus. Uji route dengan driver Neon palsu: laporan biasa 2 query (+1 pembersihan per jam), dosing selesai 3 query dengan SET hanya `cycle_count` & `last_dosing_at`, balasan ke ESP32 siklus 1 + cooldown. Dulu hingga ±8 query. Belum dicoba di database asli.
+- Commit     : commit "perf(db): CP-30 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-29 · Database hanya lewat driver Neon (tanpa query diulang)  —  18 Des 2026
 - Temuan     : R5 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R5" → "Ya, commit lokal"

@@ -368,8 +368,10 @@ export async function updatePumpControl(params: {
   window_started_at?: string | null;
   last_dosing_at?: string | null;
   reset_cooldown?: boolean;
-}): Promise<SystemControl> {
-  const current = await getSystemControl();
+}, currentControl?: SystemControl): Promise<SystemControl> {
+  // Pengaturan yang baru saja dibaca pemanggil boleh dipakai ulang agar tidak membaca database dua kali
+  // (perbaikan audit ulang R6). Hanya kolom yang dikirim pemanggil yang ditulis (lihat SET di bawah).
+  const current = currentControl ?? await getSystemControl();
   const newMode = params.mode ?? current.pump_mode ?? 'auto';
   const newState = params.state !== undefined ? Boolean(params.state) : (current.pump_state ?? false);
   const newMin = params.target_ppm_min !== undefined ? Number(params.target_ppm_min) : (current.target_ppm_min ?? 560);
