@@ -44,7 +44,7 @@
 #ifdef SERVER_URL_LOKAL
 const char* SERVER_URL = SERVER_URL_LOKAL;
 #else
-const char* SERVER_URL = "https://projek-hidroponik-capstone2.vercel.app/api/sensor";
+const char* SERVER_URL = "https://projek-hidroponik.vercel.app/api/sensor";
 #endif
 
 // Sertifikat akar (root CA) untuk memverifikasi server HTTPS Vercel (perbaikan audit #13).
@@ -165,7 +165,8 @@ unsigned long waktuSensorSahMulai = 0;    // millis saat sensor mulai terbaca sa
 String modeOperasi          = "auto"; // "auto" (threshold + cooldown) atau "manual" (web)
 float targetPpmMin          = 560.0;  // Pompa mulai ON saat PPM < targetPpmMin
 float targetPpmMax          = 840.0;  // Pompa selesai & OFF saat PPM >= targetPpmMax
-int cooldownMinutes         = 60;     // Maksimal 1 kali siklus per 60 menit (1 Jam)
+int cooldownMinutes         = 60;     // Maksimal siklus per 60 menit (1 Jam)
+bool cooldownEnabled        = true;   // Status katup fitur cooldown dari web (true = aktif, false = bebas aturan)
 
 bool pompaAktif             = false;
 bool sedangDosing            = false; // Sedang dalam siklus memompa nutrisi hingga target tercapai
@@ -313,10 +314,7 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
         Serial.println("[MODE] Mode berganti ke AUTO");
         modeOperasi = "auto";
         sedangDosing = false;
-        // Jika server masih dalam status cooldown, pastikan pompa mati
-        if (serverInCooldown) {
-          kontrolPompa(false);
-        }
+        kontrolPompa(false); // Pastikan pompa mati dulu saat transisi dari Manual -> Auto
       }
     }
 
@@ -367,7 +365,16 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
     }
 
     // 4. Parsing Status Cooldown & Sisa Detik dari Server (Rate Limiter Sync)
-    if (response.indexOf("\"in_cooldown\":true") != -1) {
+    if (response.indexOf("\"cooldown_enabled\":false") != -1) {
+      cooldownEnabled = false;
+      serverInCooldown = false;
+      serverCooldownRemaining = 0;
+      if (!sedangDosing) waktuMulaiSiklus = 0;
+    } else if (response.indexOf("\"cooldown_enabled\":true") != -1) {
+      cooldownEnabled = true;
+    }
+
+    if (cooldownEnabled && response.indexOf("\"in_cooldown\":true") != -1) {
       serverInCooldown = true;
     } else if (response.indexOf("\"in_cooldown\":false") != -1) {
       serverInCooldown = false;
@@ -539,14 +546,20 @@ void loop() {
     unsigned long sekarangMs = millis();
 
     // Evaluasi apakah sistem sedang dalam masa cooldown
-    bool masihCooldown = serverInCooldown;
-    if (waktuMulaiSiklus > 0) {
-      if (sekarangMs - waktuMulaiSiklus < cooldownMs) {
-        masihCooldown = true;
-      } else {
-        if (!serverInCooldown) {
-          waktuMulaiSiklus = 0;
-          masihCooldown = false;
+    bool masihCooldown = false;
+    if (!cooldownEnabled) {
+      masihCooldown = false;
+      if (!sedangDosing) waktuMulaiSiklus = 0;
+    } else {
+      masihCooldown = serverInCooldown;
+      if (waktuMulaiSiklus > 0) {
+        if (sekarangMs - waktuMulaiSiklus < cooldownMs) {
+          masihCooldown = true;
+        } else {
+          if (!serverInCooldown) {
+            waktuMulaiSiklus = 0;
+            masihCooldown = false;
+          }
         }
       }
     }
@@ -643,10 +656,20 @@ void loop() {
   if (modeOperasi == "auto") {
     unsigned long cooldownMs = (unsigned long)cooldownMinutes * 60UL * 1000UL;
     unsigned long sekarangMs = millis();
-    bool masihCooldown = serverInCooldown || ((waktuMulaiSiklus > 0) && (sekarangMs - waktuMulaiSiklus < cooldownMs));
+    bool masihCooldown = cooldownEnabled && (serverInCooldown || ((waktuMulaiSiklus > 0) && (sekarangMs - waktuMulaiSiklus < cooldownMs)));
 
     if (sedangDosing) {
       Serial.printf(" [Dosing Aktif -> Target: %.0f PPM]", batasTargetMax);
+    } else if (!cooldownEnabled) {
+      if (!sensorSah) {
+        Serial.print(" [SENSOR TIDAK TERBACA -> Dosing Ditahan]");
+      } else if (!sensorSiap) {
+        Serial.print(" [Sensor Stabilisasi 10 dtk -> Dosing Ditahan]");
+      } else if (!sinkronSiap) {
+        Serial.print(" [Menunggu data server -> Dosing Ditahan]");
+      } else {
+        Serial.printf(" [Cooldown: NONAKTIF | Siap jika < %.0f PPM]", targetPpmMin);
+      }
     } else if (masihCooldown) {
       unsigned long sisaDetik = 0;
       if (waktuMulaiSiklus > 0 && sekarangMs - waktuMulaiSiklus < cooldownMs) {
