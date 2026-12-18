@@ -20,7 +20,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 
 | # | Status | Bagian | Temuan | Lokasi | Commit |
 |---|--------|--------|--------|--------|--------|
-| 1 | [ ] | FW | Password WiFi asli ada di repo GitHub publik; `secrets.h` belum masuk `.gitignore` | `arduino/esp32_hidroponik.ino:27-28` (+ salinannya) | |
+| 1 | [x] | FW | Password WiFi asli ada di repo GitHub publik; `secrets.h` belum masuk `.gitignore` | `arduino/esp32_hidroponik.ino:27-28` (+ salinannya) | CP-01 |
 | 1a | [ ] | — | **Tugas manual user:** ganti password WiFi di router | — | — |
 | 2 | [ ] | BE | Siapa saja bisa mengendalikan pompa (`POST /api/control` tanpa login) | `src/app/api/control/route.ts:24` | |
 | 3 | [ ] | BE+FW | Siapa saja bisa mengirim data sensor palsu (`POST /api/sensor` tanpa kunci alat) | `src/app/api/sensor/route.ts:81` | |

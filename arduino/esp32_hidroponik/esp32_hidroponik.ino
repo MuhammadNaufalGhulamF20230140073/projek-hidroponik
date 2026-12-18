@@ -24,8 +24,9 @@
 // ============================================================================
 // 1. PENGATURAN WIFI & URL API VERCEL
 // ============================================================================
-const char* WIFI_SSID     = "HGU-ARDHI";       // <-- SSID WiFi Anda
-const char* WIFI_PASSWORD = "aninardhi220505"; // <-- Password WiFi Anda
+// Kredensial WiFi disimpan di secrets.h (TIDAK di-commit ke Git).
+// Salin secrets.example.h menjadi secrets.h lalu isi nilainya.
+#include "secrets.h"
 
 // URL API Vercel resmi Anda:
 const char* VERCEL_API_URL = "https://projek-hidroponik-capstone2.vercel.app/api/sensor";

@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# firmware ESP32: kredensial WiFi & kunci alat (jangan di-commit)
+arduino/**/secrets.h
