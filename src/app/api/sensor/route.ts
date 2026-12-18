@@ -96,9 +96,6 @@ export async function POST(req: Request) {
     const { adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa, dosing_started, dosing_completed } =
       parseSensorInput(body);
 
-    // Ambil log sensor sebelumnya untuk deteksi perubahan status (edge detection)
-    const prevLog = await getLatestSensorLog();
-    const wasPumpOn = Boolean(prevLog?.status_pompa);
     const isPumpNowOn = Boolean(status_pompa);
 
     // Simpan ke Vercel Postgres
@@ -138,10 +135,13 @@ export async function POST(req: Request) {
         });
       }
 
-      // Deteksi transisi Pompa:
-      const pumpJustStarted = (dosing_started || (!wasPumpOn && isPumpNowOn)) && control.pump_mode === 'auto';
+      // Siklus hanya dihitung dari tanda resmi ESP32 (dosingStarted / dosingCompleted),
+      // yang dikirim khusus saat dosing OTOMATIS. Dulu perubahan status pompa ON -> OFF juga
+      // dihitung, sehingga pindah Manual -> Auto saat pompa menyala terhitung 1 siklus dan
+      // bisa langsung mengunci cooldown (perbaikan audit #8).
+      const pumpJustStarted = dosing_started && control.pump_mode === 'auto';
       // SIKLUS HANYA DIHITUNG KETIKA SELESAI (HIDUP -> MATI):
-      const pumpJustFinished = (dosing_completed || (wasPumpOn && !isPumpNowOn)) && control.pump_mode === 'auto';
+      const pumpJustFinished = dosing_completed && control.pump_mode === 'auto';
 
       // 1. Jika pompa baru saja mulai hidup di awal periode baru:
       if (pumpJustStarted) {

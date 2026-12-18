@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-11 · Pindah Manual → Auto tidak lagi dihitung 1 siklus  —  18 Des 2026
+- Temuan     : #8
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/app/api/sensor/route.ts`
+- Apa yang berubah: Siklus dosing hanya dihitung dari tanda resmi ESP32 (`dosingStarted` / `dosingCompleted`) saat mode `auto`. Tebakan dari perubahan status pompa ON → OFF dihapus, karena itu yang membuat pindah Manual → Auto saat pompa menyala terhitung 1 siklus dan langsung mengunci cooldown. Pembacaan log sebelumnya yang jadi tidak terpakai ikut dihapus (1 query lebih sedikit per laporan ESP32).
+- Cara dicek : `tsc` bersih; lint file ini bersih. Handler `/api/sensor` asli dijalankan dengan laporan ESP32 palsu (mode simulasi). Kode lama: Manual ON → Auto → siklus 1 + cooldown terkunci. Kode baru: siklus 0, tidak terkunci; dosing otomatis sungguhan tetap terhitung 1 siklus dan mengunci cooldown.
+- Batasan  : Mengandalkan firmware yang mengirim tanda dosing (semua versi sejak commit `3a32813`, termasuk firmware di repo). Belum dicoba di alat asli.
+- Commit     : commit "fix(api): CP-11 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-10 · Simpan pengaturan pompa tanpa saling menimpa  —  18 Des 2026
 - Temuan     : #7
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
