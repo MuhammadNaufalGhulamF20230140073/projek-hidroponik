@@ -1,10 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 /**
- * Autentikasi admin dashboard (perbaikan audit #2):
+ * Autentikasi:
  * - Siapa pun yang membuka web = PELIHAT (hanya baca).
- * - Mengubah pompa & pengaturan = ADMIN: password tunggal (ADMIN_PASSWORD)
+ * - Mengubah pompa & pengaturan = ADMIN (audit #2): password tunggal (ADMIN_PASSWORD)
  *   → cookie sesi bertanda tangan HMAC, berlaku 12 jam.
+ * - Alat ESP32 (audit #3): header `X-Device-Key` dicocokkan dengan DEVICE_API_KEY.
  */
 
 export const SESSION_COOKIE = 'hidro_session';
@@ -79,6 +80,35 @@ export function checkAdmin(req: Request): AdminCheck {
     return { ok: false, status: 401, error: 'Sesi berakhir atau belum login. Silakan masuk sebagai admin.' };
   }
   return { ok: true };
+}
+
+export type DeviceCheck =
+  | { ok: true; authenticated: boolean }
+  | { ok: false; error: string };
+
+/**
+ * Cek kunci alat ESP32 dari header `X-Device-Key` (perbaikan audit #3).
+ * Masa transisi: selama DEVICE_KEY_REQUIRED bukan "true", request TANPA header tetap diterima
+ * (agar firmware lama tidak terputus), tetapi request dengan kunci SALAH selalu ditolak.
+ */
+export function checkDevice(req: Request): DeviceCheck {
+  const expected = process.env.DEVICE_API_KEY;
+  const provided = req.headers.get('x-device-key');
+  const required = process.env.DEVICE_KEY_REQUIRED === 'true';
+
+  if (!expected) {
+    if (required) return { ok: false, error: 'DEVICE_API_KEY belum diatur di server.' };
+    return { ok: true, authenticated: false };
+  }
+
+  if (provided) {
+    return safeEqual(provided, expected)
+      ? { ok: true, authenticated: true }
+      : { ok: false, error: 'Kunci alat tidak valid.' };
+  }
+
+  if (required) return { ok: false, error: 'Kunci alat (X-Device-Key) wajib disertakan.' };
+  return { ok: true, authenticated: false };
 }
 
 export function readCookie(req: Request, name: string): string | null {

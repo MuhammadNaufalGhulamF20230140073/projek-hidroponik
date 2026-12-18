@@ -103,3 +103,85 @@ export function parseControlInput(
   // Buang kunci undefined agar tidak menimpa nilai lama
   return Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) as ControlInput;
 }
+
+/** Batas wajar telemetri dari ESP32 (perbaikan audit #3). */
+export const SENSOR_LIMITS = {
+  adc: { min: 0, max: 4095 }, // ADC 12-bit ESP32
+  voltage: { min: 0, max: 5 },
+  sensorPpm: { min: 0, max: 10000 },
+} as const;
+
+export interface SensorInput {
+  adc_raw: number;
+  tegangan: number;
+  ppm_raw: number;
+  ppm_stabil: number;
+  status_pompa: boolean;
+  dosing_started: boolean;
+  dosing_completed: boolean;
+}
+
+function pick(body: Record<string, unknown>, keys: string[]): unknown {
+  for (const k of keys) {
+    if (body[k] !== undefined) return body[k];
+  }
+  return undefined;
+}
+
+/** Validasi telemetri dari ESP32 (mendukung nama field camelCase firmware & snake_case). */
+export function parseSensorInput(body: Record<string, unknown>): SensorInput {
+  const errors: string[] = [];
+
+  const num = (keys: string[], range: Range, label: string): number => {
+    const value = pick(body, keys);
+    if (value === undefined) {
+      errors.push(`${label} wajib diisi.`);
+      return 0;
+    }
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      errors.push(`${label} harus berupa angka.`);
+      return 0;
+    }
+    if (value < range.min || value > range.max) {
+      errors.push(`${label} di luar rentang wajar (${range.min}–${range.max}).`);
+      return 0;
+    }
+    return value;
+  };
+
+  const bool = (keys: string[], label: string): boolean => {
+    const value = pick(body, keys);
+    if (value === undefined) return false;
+    if (typeof value !== 'boolean') {
+      errors.push(`${label} harus true atau false.`);
+      return false;
+    }
+    return value;
+  };
+
+  const adc_raw = num(['adcRaw', 'adc_raw'], SENSOR_LIMITS.adc, 'adcRaw');
+  const tegangan = num(['teganganRaw', 'tegangan'], SENSOR_LIMITS.voltage, 'teganganRaw');
+  const ppm_raw = num(['ppmRaw', 'ppm_raw'], SENSOR_LIMITS.sensorPpm, 'ppmRaw');
+  const ppm_stabil = num(['ppmStabil', 'ppmFiltered', 'ppm_stabil'], SENSOR_LIMITS.sensorPpm, 'ppmStabil');
+  const status_pompa = bool(['pompaAktif', 'status_pompa'], 'pompaAktif');
+  const dosing_started = bool(['dosingStarted', 'dosing_started'], 'dosingStarted');
+  const dosing_completed = bool(['dosingCompleted', 'dosing_completed'], 'dosingCompleted');
+
+  if (!Number.isInteger(adc_raw)) errors.push('adcRaw harus bilangan bulat.');
+
+  if (errors.length > 0) {
+    throw new HttpError(400, 'Data sensor tidak valid.', errors);
+  }
+
+  return { adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa, dosing_started, dosing_completed };
+}
+
+/** Parameter ?limit= pada /api/history: bilangan bulat 1–100, default 25. */
+export function parseHistoryLimit(raw: string | null): number {
+  if (raw === null || raw === '') return 25;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1) {
+    throw new HttpError(400, 'Parameter limit harus bilangan bulat ≥ 1.');
+  }
+  return Math.min(value, 100);
+}

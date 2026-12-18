@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { insertSensorLog, getLatestSensorLog, getSystemControl, updatePumpControl } from '@/lib/db/queries';
+import { checkDevice } from '@/lib/security/auth';
+import { getClientIp, handleRouteError, jsonError, readJsonObject } from '@/lib/security/http';
+import { rateLimit } from '@/lib/security/rateLimit';
+import { parseSensorInput } from '@/lib/security/validate';
 
 /**
  * GET /api/sensor
@@ -66,11 +70,8 @@ export async function GET() {
         current_cycles: currentCycles,
       },
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Gagal membaca sensor' },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleRouteError(error, 'GET /api/sensor', 'Gagal membaca sensor');
   }
 }
 
@@ -80,15 +81,20 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    // Kunci alat ESP32 (perbaikan audit #3) — masa transisi diatur DEVICE_KEY_REQUIRED
+    const device = checkDevice(req);
+    if (!device.ok) return jsonError(401, device.error);
 
-    const adc_raw = Number(body.adcRaw ?? body.adc_raw ?? 0);
-    const tegangan = Number(body.teganganRaw ?? body.tegangan ?? 0);
-    const ppm_raw = Number(body.ppmRaw ?? body.ppm_raw ?? 0);
-    const ppm_stabil = Number(body.ppmStabil ?? body.ppmFiltered ?? body.ppm_stabil ?? 0);
-    const status_pompa = Boolean(body.pompaAktif ?? body.status_pompa ?? false);
-    const dosing_started = Boolean(body.dosingStarted ?? body.dosing_started ?? false);
-    const dosing_completed = Boolean(body.dosingCompleted ?? body.dosing_completed ?? false);
+    // ESP32 mengirim tiap 2–4 detik (≈15–30/menit); batasi 90/menit per IP untuk menahan spam
+    const limit = rateLimit(`sensor:${getClientIp(req)}`, 90, 60_000);
+    if (!limit.allowed) {
+      return jsonError(429, `Terlalu banyak data. Coba lagi dalam ${limit.retryAfterSeconds} detik.`);
+    }
+
+    // Data rusak / di luar rentang wajar ditolak 400 dan tidak disimpan
+    const body = await readJsonObject(req);
+    const { adc_raw, tegangan, ppm_raw, ppm_stabil, status_pompa, dosing_started, dosing_completed } =
+      parseSensorInput(body);
 
     // Ambil log sensor sebelumnya untuk deteksi perubahan status (edge detection)
     const prevLog = await getLatestSensorLog();
@@ -193,11 +199,7 @@ export async function POST(req: Request) {
         cooldown_remaining_seconds: cooldown_remaining_seconds,
       },
     });
-  } catch (error: any) {
-    console.error('Error POST /api/sensor:', error);
-    return NextResponse.json(
-      { success: false, error: error.message || 'Gagal menyimpan data sensor' },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleRouteError(error, 'POST /api/sensor', 'Gagal menyimpan data sensor');
   }
 }
