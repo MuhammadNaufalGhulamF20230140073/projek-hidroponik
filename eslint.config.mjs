@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Folder preview milik sesi lain (sudah diabaikan git lewat .git/info/exclude), perbaikan audit ulang R10
+    ".preview-v2/**",
   ]),
 ]);
 

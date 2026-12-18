@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-34 · ESLint mengabaikan folder .preview-v2  —  18 Des 2026
+- Temuan     : R10 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R10" → "Ya, commit lokal"
+- File diubah: `eslint.config.mjs`
+- Apa yang berubah: `".preview-v2/**"` ditambahkan ke daftar abaikan ESLint. Folder itu milik sesi lain (sudah diabaikan git lewat `.git/info/exclude`) dan tidak disentuh.
+- Cara dicek : `npm run lint` selesai dengan 0 error, 6 peringatan (dulu gagal, 511 error).
+- Commit     : commit "chore(lint): CP-34 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-33 · Hapus kode dan file yang tidak dipakai  —  18 Des 2026
 - Temuan     : R9 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R9" → "Ya, commit lokal"
