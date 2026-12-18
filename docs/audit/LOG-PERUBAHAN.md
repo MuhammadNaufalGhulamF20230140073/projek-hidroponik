@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-16 · Polling dashboard hemat  —  18 Des 2026
+- Temuan     : #12
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/app/page.tsx`
+- Apa yang berubah: Polling berhenti saat tab tidak dilihat dan langsung menyegarkan data saat tab dibuka lagi. `/api/control` tidak lagi ikut di-poll karena jawaban `/api/sensor` sudah berisi data kontrol yang sama (3 → 2 request dan 4 → 3 query DB per putaran). Putaran dilewati bila putaran sebelumnya belum selesai. Jeda 2 detik (manual) / 3,5 detik (auto), tombol Perbarui, dan tombol kontrol tidak berubah.
+- Cara dicek : `tsc` bersih; lint `page.tsx` berkurang 1 error (10 → 9). Di browser (dev server lokal, mode auto): tab terlihat 10,6 detik = 6 request (hanya `/api/sensor` + `/api/history`); tab tersembunyi 10,6 detik = 0 request; tab dibuka lagi = langsung 2 request. Kondisi tersembunyi disimulasikan lewat `document.visibilityState` + event `visibilitychange` karena tab di panel browser selalu dianggap terlihat. Console bersih setelah muat ulang.
+- Commit     : commit "perf(ui): CP-16 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-15 · Nama mitra jadi "Bagasi Hidroponik"  —  18 Des 2026
 - Temuan     : — (permintaan tambahan user, bukan temuan audit)
 - Izin dari  : user, "nama mitra ... harusnya Bagasi Hidroponik, ya lanjut kerjakan" lalu "Ya, commit lokal"

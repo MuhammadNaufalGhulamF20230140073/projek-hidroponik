@@ -176,6 +176,8 @@ export default function DashboardPage() {
 
   // Mencegah race-condition polling background menimpa state transisi user (anti-kedut)
   const lastControlUpdateRef = useRef<number>(0);
+  // true selama satu putaran polling masih berjalan (cegah request menumpuk, audit #12)
+  const pollInFlightRef = useRef(false);
 
   // true jika web menyimpan pompa ON (mode manual) tetapi alat melaporkan pompa MATI:
   // artinya pengaman ESP32 mematikan pompa (batas 10 menit / koneksi putus / alat baru menyala)
@@ -217,14 +219,14 @@ export default function DashboardPage() {
     let deviceOnline = false;
     let seenSeconds = 9999;
     try {
-      const [sensorRes, controlRes, historyRes] = await Promise.all([
+      // /api/control tidak ikut di-poll: jawaban /api/sensor sudah berisi data kontrol
+      // yang sama (keduanya membaca getSystemControl) — hemat 1 request per putaran (audit #12)
+      const [sensorRes, historyRes] = await Promise.all([
         fetch('/api/sensor', { cache: 'no-store' }),
-        fetch('/api/control', { cache: 'no-store' }),
         fetch('/api/history?limit=25', { cache: 'no-store' }),
       ]);
 
       const sensorData = sensorRes.ok ? await sensorRes.json() : null;
-      const controlData = controlRes.ok ? await controlRes.json() : null;
       const historyData = historyRes.ok ? await historyRes.json() : null;
 
       const isRecentlyUpdated = Date.now() - lastControlUpdateRef.current < 3500;
@@ -287,10 +289,6 @@ export default function DashboardPage() {
         }));
       }
 
-      if (controlData?.success && controlData.control && !isRecentlyUpdated) {
-        setControlState((prev) => ({ ...prev, ...controlData.control }));
-      }
-
       if (historyData?.success && Array.isArray(historyData.data)) {
         setLogs(normalizeLogs(historyData.data));
       }
@@ -348,14 +346,31 @@ export default function DashboardPage() {
     return () => clearTimeout(timer);
   }, [showDeviceNormalToast]);
 
-  // Polling loop adaptif: 2 detik saat mode manual agar sat-set seketika, 3.5 detik saat auto
+  // Polling loop adaptif: 2 detik saat mode manual agar sat-set seketika, 3.5 detik saat auto.
+  // Hemat (audit #12): berhenti saat tab tidak dilihat, langsung segarkan saat tab dibuka lagi,
+  // dan lewati putaran bila putaran sebelumnya belum selesai (request tidak menumpuk).
   useEffect(() => {
-    syncAllData(false);
+    const tick = async () => {
+      if (pollInFlightRef.current || document.visibilityState === 'hidden') return;
+      pollInFlightRef.current = true;
+      try {
+        await syncAllData(false);
+      } finally {
+        pollInFlightRef.current = false;
+      }
+    };
+
+    tick();
     const intervalMs = controlState.pump_mode === 'manual' ? 2000 : 3500;
-    const interval = setInterval(() => {
-      syncAllData(false);
-    }, intervalMs);
-    return () => clearInterval(interval);
+    const interval = setInterval(tick, intervalMs);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [syncAllData, controlState.pump_mode]);
 
   // Realtime countdown local ticker: mengurangi 1 detik per detik agar timer countdown berjalan mulus (misal: 1m 22s -> 1m 21s)
