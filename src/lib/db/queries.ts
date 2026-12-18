@@ -372,22 +372,32 @@ export async function updatePumpControl(params: {
     newLastDosing
   ];
 
+  // Hanya kolom yang benar-benar dikirim pemanggil yang ditulis ulang (perbaikan audit #7).
+  // Dulu semua kolom ditimpa dengan nilai bacaan awal, sehingga dua permintaan yang
+  // hampir bersamaan (mis. klik OFF di web + data sensor ESP32) bisa saling menimpa.
+  // Nilai null yang dikirim sengaja benar-benar mengosongkan kolom (dulu tertahan COALESCE).
+  const reset = params.reset_cooldown === true;
+  const changedColumns: string[] = [];
+  if (params.mode !== undefined) changedColumns.push('pump_mode');
+  if (params.state !== undefined) changedColumns.push('pump_state');
+  if (params.target_ppm_min !== undefined) changedColumns.push('target_ppm_min');
+  if (params.target_ppm_max !== undefined) changedColumns.push('target_ppm_max');
+  if (params.cooldown_minutes !== undefined) changedColumns.push('cooldown_minutes');
+  if (params.cooldown_enabled !== undefined) changedColumns.push('cooldown_enabled');
+  if (params.cooldown_max_cycles !== undefined) changedColumns.push('cooldown_max_cycles');
+  if (reset || params.cycle_count !== undefined) changedColumns.push('cycle_count');
+  if (reset || params.window_started_at !== undefined) changedColumns.push('window_started_at');
+  if (reset || params.last_dosing_at !== undefined) changedColumns.push('last_dosing_at');
+
+  const setClause = [...changedColumns.map((col) => `${col} = EXCLUDED.${col}`), 'updated_at = NOW()'].join(',\n           ');
+
   const executeUpsert = async () => {
+    // Nilai VALUES hanya dipakai bila baris 'default' belum ada sama sekali.
     const rows = await executeQuery<any>(
       `INSERT INTO system_control (id, pump_mode, pump_state, target_ppm_min, target_ppm_max, cooldown_minutes, cooldown_enabled, cooldown_max_cycles, cycle_count, window_started_at, last_dosing_at, updated_at)
        VALUES ('default', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
        ON CONFLICT (id) DO UPDATE
-       SET pump_mode = EXCLUDED.pump_mode,
-           pump_state = EXCLUDED.pump_state,
-           target_ppm_min = EXCLUDED.target_ppm_min,
-           target_ppm_max = EXCLUDED.target_ppm_max,
-           cooldown_minutes = EXCLUDED.cooldown_minutes,
-           cooldown_enabled = EXCLUDED.cooldown_enabled,
-           cooldown_max_cycles = EXCLUDED.cooldown_max_cycles,
-           cycle_count = ${params.reset_cooldown ? '0' : 'EXCLUDED.cycle_count'},
-           window_started_at = ${params.reset_cooldown ? 'NULL' : 'COALESCE(EXCLUDED.window_started_at, system_control.window_started_at)'},
-           last_dosing_at = ${params.reset_cooldown ? 'NULL' : 'COALESCE(EXCLUDED.last_dosing_at, system_control.last_dosing_at)'},
-           updated_at = NOW()
+       SET ${setClause}
        RETURNING id, pump_mode, pump_state, target_ppm_min, target_ppm_max, cooldown_minutes, cooldown_enabled, cooldown_max_cycles, cycle_count, window_started_at, last_dosing_at, updated_at`,
       queryParams
     );

@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-10 · Simpan pengaturan pompa tanpa saling menimpa  —  18 Des 2026
+- Temuan     : #7
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`
+- Apa yang berubah: `updatePumpControl` hanya menulis ulang kolom yang dikirim pemanggil. Contoh: klik OFF di web hanya mengubah `pump_state`, dan data sensor ESP32 hanya mengubah hitungan siklus/waktu dosing. Jadi klik OFF tidak lagi bisa tertimpa data sensor yang datang bersamaan. Nilai `null` yang dikirim sengaja sekarang benar-benar mengosongkan kolom (dulu tertahan `COALESCE`, sehingga reset periode cooldown dari sensor tidak tercatat).
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (11 error lama, 0 baru). Kode asli dijalankan dengan driver database palsu yang mencatat SQL: klik OFF → `pump_state` saja; simpan pengaturan → 5 kolom pengaturan saja; siklus sensor selesai → `cycle_count` + `last_dosing_at` saja; reset cooldown → 3 kolom cooldown.
+- Batasan  : Belum dicoba di database Neon/Vercel asli (tidak ada koneksi DB di komputer lokal).
+- Commit     : commit "fix(db): CP-10 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-09 · Firmware: kirim kunci alat  —  18 Des 2026
 - Temuan     : #3 (bagian firmware)
 - Izin dari  : user, "Ya, kerjakan"

@@ -32,7 +32,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 
 | # | Status | Bagian | Temuan | Lokasi | Commit |
 |---|--------|--------|--------|--------|--------|
-| 7 | [ ] | BE | Klik OFF/simpan bisa tertimpa karena semua kolom ditulis ulang | `src/lib/db/queries.ts:316-342` | |
+| 7 | [x] | BE | Klik OFF/simpan bisa tertimpa karena semua kolom ditulis ulang | `src/lib/db/queries.ts:316-342` | CP-10 (belum dicoba di DB asli) |
 | 8 | [ ] | BE | Pindah Manual → Auto dihitung 1 siklus dan bisa mengunci cooldown | `src/app/api/sensor/route.ts:136-138` | |
 | 9 | [ ] | BE | Tabel `sensor_logs` terus membesar (~21.600 baris/hari) | `src/lib/db/queries.ts` | |
 | 10 | [ ] | BE | Koneksi DB bocor (`new Pool()` di setiap query) | `src/lib/db/queries.ts:23` | |
