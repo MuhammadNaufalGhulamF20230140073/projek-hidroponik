@@ -243,6 +243,16 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
       Serial.println("[KEAMANAN] Kunci alat ditolak server! Cek DEVICE_API_KEY di secrets.h sama dengan di Vercel.");
     }
 
+    // Hanya balasan 200 yang berisi perintah kontrol sah (perbaikan audit ulang R1).
+    // Balasan error (401/429/500) tidak berisi "state":true, sehingga dulu terbaca sebagai
+    // "web mengirim OFF" dan membuka kunci pengaman manual. Pompa tidak diubah di sini;
+    // jika server terus error, pengaman 30 detik tanpa balasan tetap mematikan pompa manual.
+    if (httpCode != 200) {
+      Serial.println("[HTTP] Balasan bukan 200 -> perintah kontrol diabaikan.");
+      http.end();
+      return;
+    }
+
     // 1. Parsing Mode Operasi ('auto' vs 'manual')
     if (response.indexOf("\"mode\":\"manual\"") != -1) {
       if (modeOperasi != "manual") {

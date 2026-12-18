@@ -58,7 +58,7 @@ Hasil pengecekan: `tsc`, `next build`, `npm test` (16/16) lolos; `npm audit --om
 
 | # | Status | Bagian | Temuan | Lokasi | Commit |
 |---|--------|--------|--------|--------|--------|
-| R1 | [ ] | FW | 🔴 Balasan server error (401/429/500) dibaca sebagai "web OFF" → kunci pengaman manual terbuka, pompa bisa menyala lagi sendiri setelah dimatikan pengaman 10 menit | `esp32_hidroponik.ino:246-357` | |
+| R1 | [x] | FW | 🔴 Balasan server error (401/429/500) dibaca sebagai "web OFF" → kunci pengaman manual terbuka, pompa bisa menyala lagi sendiri setelah dimatikan pengaman 10 menit | `esp32_hidroponik.ino:246-357` | CP-25 (firmware perlu Verify & upload, uji di alat) |
 | R2 | [ ] | FW | 🔴 Tanda "dosing mulai/selesai" dihapus sebelum kiriman pasti sukses → siklus tidak terhitung, pompa bisa langsung dosing lagi | `esp32_hidroponik.ino:231-232` | |
 | R3 | [ ] | BE | 🟡 Tanpa header anti-clickjacking (`X-Frame-Options` / CSP `frame-ancestors`); `X-Powered-By` terkirim | `next.config.ts` | |
 | R4 | [ ] | BE | 🟡 Error baca database disembunyikan → web menampilkan "alat offline" & riwayat kosong | `src/lib/db/queries.ts:236, 259` | |

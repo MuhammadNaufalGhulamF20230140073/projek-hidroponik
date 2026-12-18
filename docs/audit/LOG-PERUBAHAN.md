@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-25 · Firmware: abaikan balasan server selain 200  —  18 Des 2026
+- Temuan     : R1 (audit ulang)
+- Izin dari  : user, "Catat lalu mulai R1" → "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: Perintah kontrol (mode, target PPM, cooldown, saklar manual) hanya dibaca dari balasan HTTP 200. Dulu balasan error (401/429/500) terbaca sebagai "web mengirim OFF" sehingga kunci pengaman manual terbuka dan pompa bisa menyala lagi sendiri. Pengaman 30 detik tanpa balasan 200 tetap mematikan pompa manual jika server terus error.
+- Cara dicek : **Belum di-compile** (arduino-cli tidak ada); kurung kurawal seimbang. User perlu Verify di Arduino IDE dan uji di alat: pompa manual dimatikan pengaman 10 menit → server membalas error sekali (mis. DEVICE_API_KEY salah sebentar) → pompa tetap mati sampai web mengirim OFF lalu ON.
+- Commit     : commit "fix(firmware): CP-25 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-24 · Pencatatan audit ulang (R1–R10)  —  18 Des 2026
 - Temuan     : R1–R10 (bagian "🔁 Audit ulang" di CHECKPOINT-PERBAIKAN.md)
 - Izin dari  : user, "Catat lalu mulai R1" → "Ya, commit lokal"
