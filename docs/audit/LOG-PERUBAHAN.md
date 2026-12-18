@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-04 · Batas wajar isian pengaturan pompa  —  18 Des 2026
+- Temuan     : #6 (bagian frontend)
+- Izin dari  : user, "Ya, kerjakan" (rentang dipilih: 100–1500 PPM, selisih minimal 50 PPM)
+- File diubah: `src/components/control/PumpControlPanel.tsx`
+- Apa yang berubah: Sebelum disimpan, isian dicek: Target Min/Max 100–1500 PPM, Max − Min ≥ 50 PPM, jeda bilangan bulat 1–1440 menit, jatah nyala bilangan bulat 1–10. Jika salah, muncul pesan jelas dan tidak ada data terkirim. Kotak isian diberi batas `min`/`max`. Angka jeda hanya dikirim jika fitur jeda dipakai.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (0 masalah baru). Diuji di browser: 8400 ditolak, selisih 20 PPM ditolak, jeda 1.5 ditolak (tanpa request terkirim); 560/900 + jeda 30 menit tersimpan.
+- Batasan  : Validasi hanya di web. API `/api/control` masih menerima angka apa saja sampai backend diperbaiki (#2).
+- Commit     : commit "feat(ui): CP-04 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-03 · Web: tanda "dimatikan alat" + tombol aman saat offline  —  18 Des 2026
 - Temuan     : #4 (bagian frontend)
 - Izin dari  : user, "Ya, kerjakan" (batas 10 menit: "mungkin buat 10 menit")

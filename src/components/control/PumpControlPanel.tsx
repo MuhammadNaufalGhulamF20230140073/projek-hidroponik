@@ -28,6 +28,51 @@ interface CooldownInfo {
   current_cycles?: number;
 }
 
+// Batas aman isian pengaturan (perbaikan audit #6)
+const PPM_MIN_ALLOWED = 100;
+const PPM_MAX_ALLOWED = 1500;
+const PPM_MIN_GAP = 50;
+const COOLDOWN_MIN_ALLOWED = 1;
+const COOLDOWN_MAX_ALLOWED = 1440; // 24 jam
+const CYCLES_MIN_ALLOWED = 1;
+const CYCLES_MAX_ALLOWED = 10;
+
+/** Mengembalikan pesan kesalahan (bahasa sederhana) atau null jika semua isian valid. */
+function validateConfigDraft(draft: {
+  ppmMin: string;
+  ppmMax: string;
+  cooldownMins: string;
+  cooldownMaxCycles: string;
+  cooldownEnabled: boolean;
+}): string | null {
+  const isBlank = (v: string) => v.trim() === '';
+  const min = Number(draft.ppmMin);
+  const max = Number(draft.ppmMax);
+
+  if (isBlank(draft.ppmMin) || !Number.isFinite(min) || min < PPM_MIN_ALLOWED || min > PPM_MAX_ALLOWED) {
+    return `Target Min harus angka antara ${PPM_MIN_ALLOWED} dan ${PPM_MAX_ALLOWED} PPM.`;
+  }
+  if (isBlank(draft.ppmMax) || !Number.isFinite(max) || max < PPM_MIN_ALLOWED || max > PPM_MAX_ALLOWED) {
+    return `Target Max harus angka antara ${PPM_MIN_ALLOWED} dan ${PPM_MAX_ALLOWED} PPM.`;
+  }
+  if (max - min < PPM_MIN_GAP) {
+    return `Target Max harus lebih besar dari Target Min, minimal selisih ${PPM_MIN_GAP} PPM (sekarang ${max - min} PPM).`;
+  }
+
+  if (draft.cooldownEnabled) {
+    const cd = Number(draft.cooldownMins);
+    if (isBlank(draft.cooldownMins) || !Number.isInteger(cd) || cd < COOLDOWN_MIN_ALLOWED || cd > COOLDOWN_MAX_ALLOWED) {
+      return `Lama jeda harus bilangan bulat antara ${COOLDOWN_MIN_ALLOWED} dan ${COOLDOWN_MAX_ALLOWED} menit (maks 24 jam).`;
+    }
+    const cycles = Number(draft.cooldownMaxCycles);
+    if (isBlank(draft.cooldownMaxCycles) || !Number.isInteger(cycles) || cycles < CYCLES_MIN_ALLOWED || cycles > CYCLES_MAX_ALLOWED) {
+      return `Jatah nyala per jeda harus bilangan bulat antara ${CYCLES_MIN_ALLOWED} dan ${CYCLES_MAX_ALLOWED} kali.`;
+    }
+  }
+
+  return null;
+}
+
 interface PumpControlPanelProps {
   control: SystemControl;
   actualPumpActive: boolean;
@@ -179,29 +224,31 @@ export function PumpControlPanel({
       onTriggerOfflineModal?.();
       return false;
     }
-    const valMin = parseFloat(ppmMin);
-    const valMax = parseFloat(ppmMax);
-    const valCd = parseInt(cooldownMins, 10);
-    const valCycles = Math.max(1, parseInt(cooldownMaxCycles, 10) || 1);
-
-    if (Number.isNaN(valMin) || Number.isNaN(valMax) || Number.isNaN(valCd)) {
-      alert('Mohon masukkan angka yang valid!');
+    const draftError = validateConfigDraft({
+      ppmMin,
+      ppmMax,
+      cooldownMins,
+      cooldownMaxCycles,
+      cooldownEnabled,
+    });
+    if (draftError) {
+      alert(`Pengaturan belum bisa disimpan:\n${draftError}`);
       return false;
     }
 
-    if (valMin >= valMax) {
-      alert('Peringatan: Nilai Target Min harus lebih kecil dari Target Max!');
-      return false;
-    }
+    const valMin = Number(ppmMin);
+    const valMax = Number(ppmMax);
+    const valCd = Number(cooldownMins);
+    const valCycles = Number(cooldownMaxCycles);
 
     setIsSavingConfig(true);
     try {
       await onUpdateControl({
         target_ppm_min: valMin,
         target_ppm_max: valMax,
-        cooldown_minutes: valCd,
         cooldown_enabled: cooldownEnabled,
-        cooldown_max_cycles: valCycles,
+        // Angka jeda hanya dikirim saat fitur jeda dipakai (isiannya tersembunyi jika ditutup)
+        ...(cooldownEnabled && { cooldown_minutes: valCd, cooldown_max_cycles: valCycles }),
       });
       setIsDirty(false);
       showNotification(
@@ -754,6 +801,8 @@ export function PumpControlPanel({
                     <div className="flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-xs focus-within:ring-2 focus-within:ring-emerald-500">
                       <input
                         type="number"
+                        min={PPM_MIN_ALLOWED}
+                        max={PPM_MAX_ALLOWED}
                         disabled={!isOnline}
                         value={ppmMin}
                         onClick={() => {
@@ -777,6 +826,8 @@ export function PumpControlPanel({
                     <div className="flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-xs focus-within:ring-2 focus-within:ring-emerald-500">
                       <input
                         type="number"
+                        min={PPM_MIN_ALLOWED}
+                        max={PPM_MAX_ALLOWED}
                         disabled={!isOnline}
                         value={ppmMax}
                         onClick={() => {
@@ -868,7 +919,9 @@ export function PumpControlPanel({
                         <div className="flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-xs focus-within:ring-2 focus-within:ring-emerald-500">
                           <input
                             type="number"
-                            min="1"
+                            min={COOLDOWN_MIN_ALLOWED}
+                            max={COOLDOWN_MAX_ALLOWED}
+                            step={1}
                             disabled={!isOnline}
                             value={cooldownMins}
                             onClick={() => {
@@ -896,8 +949,9 @@ export function PumpControlPanel({
                         <div className="flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-2 shadow-xs focus-within:ring-2 focus-within:ring-emerald-500">
                           <input
                             type="number"
-                            min="1"
-                            max="10"
+                            min={CYCLES_MIN_ALLOWED}
+                            max={CYCLES_MAX_ALLOWED}
+                            step={1}
                             disabled={!isOnline}
                             value={cooldownMaxCycles}
                             onClick={() => {
