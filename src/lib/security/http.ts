@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { unstable_rethrow } from 'next/navigation';
 
 /** Error yang aman ditampilkan ke klien (pesan validasi, bukan detail internal). */
 export class HttpError extends Error {
@@ -20,9 +21,12 @@ export function jsonError(status: number, error: string, details?: string[]) {
 
 /**
  * Ubah error apa pun menjadi respons JSON.
- * HttpError → pesan aslinya. Error lain → dicatat di log server, klien hanya menerima pesan umum.
+ * HttpError → pesan aslinya. Error internal Next → diteruskan. Error lain → dicatat di log server, klien hanya menerima pesan umum.
  */
 export function handleRouteError(error: unknown, context: string, publicMessage: string) {
+  // Error milik Next.js sendiri (mis. sinyal "jalankan saat ada request") diteruskan ke Next,
+  // bukan dicatat sebagai error aplikasi (perbaikan audit ulang R8).
+  unstable_rethrow(error);
   if (error instanceof HttpError) {
     return jsonError(error.status, error.message, error.details);
   }

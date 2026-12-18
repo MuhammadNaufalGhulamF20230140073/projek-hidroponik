@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-32 · handleRouteError meneruskan error internal Next.js  —  18 Des 2026
+- Temuan     : R8 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R8" → "Ya, commit lokal"
+- File diubah: `src/lib/security/http.ts`
+- Apa yang berubah: `handleRouteError` memanggil `unstable_rethrow(error)` (dari `next/navigation`, sesuai dokumentasi Next 16) sebelum memproses error. Error milik Next.js (mis. sinyal "jalankan saat ada request") diteruskan ke Next; error aplikasi tetap dicatat dan dijawab 500.
+- Cara dicek : `tsc` bersih; lint `src` 0 error; `npm test` 16 lulus; `next build` lolos tanpa log error palsu `[GET /api/history] ... bail out of prerendering`; route API tetap dinamis (ƒ), `/` tetap statis. `unstable_rethrow(new Error(...))` tidak meneruskan error aplikasi.
+- Commit     : commit "fix(api): CP-32 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-31 · Sesi admin: AUTH_SECRET wajib, ganti password = sesi lama batal  —  18 Des 2026
 - Temuan     : R7 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R7" → "Ya, commit lokal"
