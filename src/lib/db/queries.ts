@@ -112,16 +112,14 @@ async function ensureSchemaUpdated() {
 }
 
 /**
- * Inisialisasi skema tabel Vercel Postgres jika belum ada
+ * Inisialisasi skema tabel Vercel Postgres jika belum ada.
+ * Jawaban tidak lagi menyertakan daftar nama env var server (perbaikan audit #14).
  */
 export async function initDatabase() {
   if (!isDbConfigured()) {
     return {
       status: 'mock',
       message: 'Vercel Postgres belum terkonfigurasi, menggunakan mode simulasi',
-      detectedVars: Object.keys(process.env).filter(k =>
-        k.includes('POSTGRES') || k.includes('DATABASE') || k.includes('NEON') || k.includes('URL')
-      )
     };
   }
 
@@ -130,9 +128,6 @@ export async function initDatabase() {
     return {
       status: 'success',
       message: 'Tabel database berhasil diinisialisasi!',
-      detectedVars: Object.keys(process.env).filter(k =>
-        k.includes('POSTGRES') || k.includes('DATABASE') || k.includes('NEON')
-      )
     };
   } catch (error: any) {
     console.error('Error initDatabase:', error);

@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-18 · Jawaban /api/init-db tanpa daftar nama env var  —  18 Des 2026
+- Temuan     : #14 (sisa terakhir; bagian lain sudah di CP-06 & CP-08)
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`
+- Apa yang berubah: `initDatabase` tidak lagi mengirim `detectedVars` (daftar nama variabel lingkungan server) ke browser. Pesan "berhasil" dan "mode simulasi" tidak berubah. Dashboard memang tidak memakai field itu.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (11 error lama, 0 baru); `detectedVars` tidak dipakai di mana pun. `initDatabase` dijalankan di mode simulasi: jawaban hanya `status` + `message`.
+- Commit     : commit "fix(security): CP-18 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-17 · Firmware: periksa sertifikat HTTPS server  —  18 Des 2026
 - Temuan     : #13
 - Izin dari  : user, "Ya, pasang sertifikat" lalu "Ya, commit lokal"
