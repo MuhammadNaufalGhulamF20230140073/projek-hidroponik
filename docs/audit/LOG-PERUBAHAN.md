@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-17 · Firmware: periksa sertifikat HTTPS server  —  18 Des 2026
+- Temuan     : #13
+- Izin dari  : user, "Ya, pasang sertifikat" lalu "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: `client.setInsecure()` diganti `client.setCACert(ROOT_CA_VERCEL)`. Konstanta baru `ROOT_CA_VERCEL` berisi dua sertifikat akar publik: GTS Root R1 (dipakai *.vercel.app saat ini, s/d 2036) dan ISRG Root X1 (cadangan Let's Encrypt, s/d 2035). Jika kiriman gagal karena TLS, Serial Monitor menampilkan "[KEAMANAN] Sertifikat server ditolak / TLS gagal: …".
+- Cara dicek : Teks sertifikat di firmware identik byte per byte dengan sumbernya (CA bundle bawaan Git); sidik jari SHA-256 cocok dengan yang resmi. `openssl s_client` ke `projek-hidroponik-capstone2.vercel.app` hanya dengan dua akar itu: lolos (`Verify return code: 0`); dengan akar yang salah: gagal.
+- Batasan  : **Belum di-compile** (arduino-cli tidak ada). User perlu Verify + upload di Arduino IDE dan memastikan Serial Monitor menampilkan `[HTTP] Sukses (200)`. Jika Vercel pindah ke penerbit sertifikat lain, ESP32 gagal kirim data sampai sertifikat akarnya ditambahkan (mode auto tetap jalan di alat, mode manual mati sendiri dalam 30 detik).
+- Commit     : commit "feat(firmware): CP-17 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-16 · Polling dashboard hemat  —  18 Des 2026
 - Temuan     : #12
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
