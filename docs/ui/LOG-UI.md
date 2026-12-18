@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-03 · Header baru (termasuk UI-02) — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/layout/navItems.ts` (baru), `src/components/layout/AppHeader.tsx` (baru), `src/app/page.tsx`
+- Apa yang berubah: Header dipindah ke komponen sendiri dan dibuat satu baris setinggi 56px: tombol menu, logo, judul halaman, pil status (Online/Offline/Server), tombol perbarui. Chip jeda dan tombol admin tampil mulai tablet; di HP pindah ke drawer (UI-05). Klik pil status tetap membuka panduan offline / mencoba ulang server seperti sebelumnya.
+- Cara dicek : lint 0 error, tsc lolos; dilihat 375px & 768px
+- Status push: belum
+
 ### UI-01 · Dasar tampilan — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/app/globals.css`, `src/app/layout.tsx`

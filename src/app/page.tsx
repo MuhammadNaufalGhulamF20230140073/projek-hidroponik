@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Sidebar } from '@/components/Sidebar';
+import { AppHeader } from '@/components/layout/AppHeader';
 import { StatusBanner } from '@/components/dashboard/StatusBanner';
 import { SensorChart } from '@/components/dashboard/SensorChart';
 import { PumpControlPanel } from '@/components/control/PumpControlPanel';
 import { CalibrationInfo } from '@/components/control/CalibrationInfo';
-import { RefreshCw, Database, Cpu, Menu, X, Droplets, CheckCircle2, LogIn, LogOut } from 'lucide-react';
+import { Database, Cpu, X, Droplets, CheckCircle2 } from 'lucide-react';
 import { SystemControl } from '@/lib/types/hidroponik';
 import { ManualSafetyAlertModal } from '@/components/control/ManualSafetyAlertModal';
 import { UnsavedChangesModal } from '@/components/control/UnsavedChangesModal';
@@ -33,7 +34,6 @@ interface CooldownInfo {
   current_cycles?: number;
 }
 
-const LOGO_SRC = '/Bagas%20Hidrponik.jpg';
 
 const SERVER_PROBLEM_MESSAGE =
   'Server / database sedang bermasalah, jadi status alat belum bisa dipastikan. Coba lagi beberapa saat.';
@@ -753,131 +753,22 @@ export default function DashboardPage() {
       />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-8 sm:pb-12">
-        {/* Header Atas Responsif & Rapi untuk HP (Android & iOS) maupun Desktop */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3.5 shadow-2xs">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* Tombol Buka Menu Pop-up (Tampil di HP & Desktop) */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Buka menu navigasi"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-700/30 bg-emerald-50 text-emerald-950 hover:bg-emerald-100 active:scale-95 transition-all cursor-pointer shrink-0 font-extrabold text-xs shadow-2xs"
-            >
-              <Menu className="h-4 w-4 text-emerald-800" />
-              <span className="font-mono text-xs font-black tracking-tight">MENU</span>
-            </button>
-
-            {/* Logo Brand */}
-            <img
-              src={LOGO_SRC}
-              alt="Logo Bagasi Hidroponik"
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover border border-zinc-300 shadow-2xs shrink-0"
-            />
-
-            {/* Judul & Nama Layar Aktif */}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 truncate">
-                <span className="font-extrabold text-xs sm:text-sm text-zinc-950 truncate">
-                  Bagasi Hidroponik
-                </span>
-                <span className="text-zinc-300 hidden sm:inline font-bold">|</span>
-                <span className="hidden sm:inline-block text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 truncate">
-                  {activeTab === 'dashboard' && 'Ringkasan Nutrisi'}
-                  {activeTab === 'control' && 'Pengaturan Pompa'}
-                  {activeTab === 'history' && 'Riwayat Sensor'}
-                </span>
-              </div>
-              <p className="text-[10px] sm:text-xs text-zinc-500 font-medium truncate block">
-                {activeTab === 'dashboard' && 'Kadar nutrisi & kondisi pompa'}
-                {activeTab === 'control' && 'Saklar listrik & batas takaran'}
-                {activeTab === 'history' && 'Catatan rekam riwayat sensor'}
-              </p>
-            </div>
-          </div>
-
-          {/* Sisi Kanan: Status Koneksi & Tombol Refresh */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {cooldown.enabled !== false ? (
-              <span className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-1 rounded-md border ${
-                cooldown.is_in_cooldown
-                  ? 'text-amber-900 bg-amber-50 border-amber-300 animate-pulse'
-                  : 'text-zinc-600 bg-zinc-50 border-zinc-200'
-              }`}>
-                {cooldown.is_in_cooldown ? (
-                  <>
-                    <span>⏳ JEDA:</span>
-                    <span>
-                      {Math.floor(cooldown.remaining_seconds / 60)}m {(cooldown.remaining_seconds % 60).toString().padStart(2, '0')}s
-                    </span>
-                  </>
-                ) : (
-                  <span>⏱️ JEDA SIAP</span>
-                )}
-              </span>
-            ) : (
-              <span className="hidden sm:inline-flex text-[10px] font-mono font-bold text-sky-800 bg-sky-50 px-2 py-1 rounded-md border border-sky-200">
-                BEBAS JEDA
-              </span>
-            )}
-
-            {/* Indikator Online/Offline Responsif (Bisa diklik jika offline untuk panduan periksa fisik) */}
-            <button
-              type="button"
-              onClick={() => {
-                if (serverProblem) syncAllData(true);
-                else if (!telemetry.isOnline) setShowOfflineModal(true);
-              }}
-              title={
-                serverProblem
-                  ? 'Server/database gagal dibaca. Klik untuk mencoba lagi'
-                  : telemetry.isOnline ? 'Alat fisik ESP32 terhubung aktif' : 'Alat terputus. Klik untuk panduan periksa alat fisik'
-              }
-              className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg border text-[10px] sm:text-xs font-mono font-bold transition cursor-pointer ${
-                serverProblem
-                  ? 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100 active:scale-95'
-                  : telemetry.isOnline
-                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                    : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100 ring-2 ring-rose-400/30 active:scale-95'
-              }`}
-            >
-              <span className={`h-2 w-2 rounded-full ${
-                serverProblem ? 'bg-amber-500' : telemetry.isOnline ? 'bg-emerald-600 animate-pulse' : 'bg-rose-600'
-              }`} />
-              <span className="hidden sm:inline">
-                {serverProblem ? 'SERVER BERMASALAH' : telemetry.isOnline ? 'ALAT TERHUBUNG' : 'TERPUTUS (CEK FISIK)'}
-              </span>
-              <span className="sm:hidden">{serverProblem ? 'SERVER' : telemetry.isOnline ? 'ONLINE' : 'OFFLINE'}</span>
-            </button>
-
-            {/* Tombol Masuk / Keluar Admin (pelihat → admin) */}
-            {adminAuthConfigured && (
-              <button
-                type="button"
-                onClick={() => (isAdmin ? handleLogout() : setShowLoginModal(true))}
-                aria-label={isAdmin ? 'Keluar dari mode admin' : 'Masuk sebagai admin'}
-                title={isAdmin ? 'Anda masuk sebagai admin. Klik untuk keluar.' : 'Mode pelihat. Klik untuk masuk sebagai admin.'}
-                className={`flex items-center justify-center gap-1.5 rounded-lg border px-2.5 sm:px-3 py-1.5 text-xs font-bold shadow-2xs active:scale-95 transition-all cursor-pointer ${
-                  isAdmin
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                    : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50'
-                }`}
-              >
-                {isAdmin ? <LogOut className="h-3.5 w-3.5" /> : <LogIn className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{isAdmin ? 'Admin · Keluar' : 'Masuk'}</span>
-              </button>
-            )}
-
-            {/* Tombol Refresh Data */}
-            <button
-              onClick={() => syncAllData(true)}
-              disabled={isRefreshing}
-              aria-label="Segarkan data sensor"
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-2xs hover:bg-zinc-50 active:scale-95 disabled:opacity-60 transition-all cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{isRefreshing ? 'Memuat...' : 'Perbarui'}</span>
-            </button>
-          </div>
-        </header>
+        <AppHeader
+          activeTab={activeTab}
+          isOnline={telemetry.isOnline}
+          serverProblem={serverProblem}
+          cooldown={cooldown}
+          adminAuthConfigured={adminAuthConfigured}
+          isAdmin={isAdmin}
+          isRefreshing={isRefreshing}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onStatusClick={() => {
+            if (serverProblem) syncAllData(true);
+            else if (!telemetry.isOnline) setShowOfflineModal(true);
+          }}
+          onAdminClick={() => (isAdmin ? handleLogout() : setShowLoginModal(true))}
+          onRefresh={() => syncAllData(true)}
+        />
 
         {/* Banner Server/Database Bermasalah (perbaikan audit ulang R4) */}
         {serverProblem && (
