@@ -19,14 +19,31 @@ async function executeQuery<T = any>(queryText: string, params: any[] = []): Pro
     }
   }
 
-  // Gunakan driver Neon serverless Pool
+  // Gunakan driver Neon serverless Pool (satu Pool bersama, bukan baru per query)
+  const res = await getSharedPool(connStr).query(queryText, params);
+  return res.rows as T[];
+}
+
+// Satu Pool per instance server, dipakai ulang oleh semua query (perbaikan audit #10).
+// Dulu `new Pool()` dibuat di setiap query dan tidak pernah ditutup, sehingga koneksi
+// menumpuk dan Neon bisa menolak koneksi baru ("too many connections").
+let sharedPool: Pool | null = null;
+let sharedPoolConnStr: string | null = null;
+
+function getSharedPool(connStr: string): Pool {
+  if (sharedPool && sharedPoolConnStr === connStr) return sharedPool;
+
+  // Connection string berubah: tutup Pool lama sebelum membuat yang baru
+  if (sharedPool) sharedPool.end().catch(() => {});
+
   const pool = new Pool({ connectionString: connStr });
-  try {
-    const res = await pool.query(queryText, params);
-    return res.rows as T[];
-  } finally {
-    // Di serverless edge/lambda, pool tidak perlu di-block
-  }
+  // Koneksi menganggur yang diputus server cukup dicatat, jangan sampai membuat proses crash
+  pool.on('error', (err: Error) => {
+    console.warn('Neon Pool: koneksi menganggur terputus:', err.message);
+  });
+  sharedPool = pool;
+  sharedPoolConnStr = connStr;
+  return pool;
 }
 
 /**

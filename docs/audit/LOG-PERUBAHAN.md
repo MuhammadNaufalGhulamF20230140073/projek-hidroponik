@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-13 · Satu Pool koneksi database bersama  —  18 Des 2026
+- Temuan     : #10
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`
+- Apa yang berubah: `executeQuery` tidak lagi membuat `new Pool()` di setiap query (yang tidak pernah ditutup). Fungsi baru `getSharedPool` membuat satu Pool per instance server dan memakainya ulang; jika connection string berubah, Pool lama ditutup. Pool diberi penangan `error` agar koneksi menganggur yang diputus Neon tidak membuat proses crash. Jalur `@vercel/postgres`, isi query, dan mode simulasi tidak berubah.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (11 error lama, 0 baru). Kode asli dijalankan dengan driver palsu yang menghitung Pool: 30 query → kode lama 31 Pool dibuat & 0 ditutup, kode baru 1 Pool; ganti connection string → Pool lama ditutup.
+- Batasan  : Belum dicoba di database Neon asli. Catatan terpisah (tidak diubah): jika `@vercel/postgres` gagal, query yang sama diulang lewat Neon Pool, sehingga dalam kasus jarang satu log sensor bisa tersimpan dobel.
+- Commit     : commit "fix(db): CP-13 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-12 · Pembersihan otomatis log sensor lebih dari 30 hari  —  18 Des 2026
 - Temuan     : #9
 - Izin dari  : user, "Lanjut ke #9" → pilih "Simpan 30 hari" → "Ya, commit lokal"
