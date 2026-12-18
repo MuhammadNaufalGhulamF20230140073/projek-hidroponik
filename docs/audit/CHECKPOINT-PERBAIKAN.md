@@ -79,7 +79,7 @@ Hasil pengecekan: `tsc` 0 error, `npm run lint` 0 error (6 peringatan), `npm tes
 
 | # | Status | Bagian | Temuan | Lokasi | Commit |
 |---|--------|--------|--------|--------|--------|
-| R11 | [ ] | FW | 🔴 Sensor TDS terlepas / belum dicelup (0 V) terbaca ±68,5 PPM (< batas min) → mode Auto langsung dosing 5 menit | `esp32_hidroponik.ino:185-197, 514` | |
+| R11 | [x] | FW | 🔴 Sensor TDS terlepas / belum dicelup (0 V) terbaca ±68,5 PPM (< batas min) → mode Auto langsung dosing 5 menit | `esp32_hidroponik.ino:185-197, 514` | CP-36 (firmware belum di-compile; perlu Verify & upload, uji angkat probe di alat) |
 | R12 | [ ] | FW+BE | 🔴 ESP32 menyala ulang di tengah cooldown → bisa mulai dosing sebelum balasan server pertama; saat dosing firmware tidak cek cooldown dan server tidak mengunci selama pompa menyala → cooldown terlewati | `esp32_hidroponik.ino:483-503`, `src/lib/cooldown.ts` | |
 | R13 | [ ] | FW | 🟡 Firmware tidak bisa ke web lokal: URL tertanam ke Vercel + HTTPS (`WiFiClientSecure`); `DEVICE_API_KEY` di `secrets.h` beda dengan `.env.local` → server lokal menjawab 401 | `esp32_hidroponik.ino:35, 208-212`, `secrets.h`, `.env.local` | |
 | R14 | [ ] | — | 🟡 Vercel production masih kode `main` (35 commit di belakang `rafa/dev`) → uji firmware baru ke Vercel = menguji server lama | `main` vs `rafa/dev` | |

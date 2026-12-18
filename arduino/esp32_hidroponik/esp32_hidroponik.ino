@@ -11,6 +11,8 @@
     - Selama masa cooldown, pompa DIKUNCI MATI (maksimal 1x siklus per durasi)
       agar tidak over-nutrisi!
     - Cooldown TIDAK AKAN di-reset saat pompa mati, hidup, atau saat user mengubah angka!
+    - Dosing hanya dimulai jika sensor TDS terbaca stabil >= 10 detik; jika sensor
+      tidak terbaca (probe lepas/kering), pompa ditahan / dimatikan.
  2. Mode MANUAL:
     - Saklar pompa mengikuti tombol ON / OFF di Web Dashboard secara realtime.
     - Pengaman: pompa mati sendiri setelah 10 menit menyala, atau jika 30 detik
@@ -130,6 +132,21 @@ const float EMA_ALPHA   = 0.20;
 
 float ppmFiltered = 0;
 bool filterReady  = false;
+
+// Pengaman sensor tidak terbaca (perbaikan audit ulang R11):
+// Probe terlepas / kering / belum dicelup memberi tegangan ~0 V. Rumus kalibrasi tetap menambah
+// offset 68,5 sehingga terbaca ~68,5 PPM (< batas min) dan dulu langsung memicu dosing otomatis.
+// - Rata-rata ADC di bawah BATAS_ADC_SENSOR_MIN dianggap "sensor tidak terbaca".
+//   (ADC ESP32 sudah menunjukkan 0 di bawah ~0,15 V; air keran biasa ~150 PPM masih di atasnya.)
+// - Dosing otomatis baru boleh MULAI setelah sensor terbaca terus-menerus selama SENSOR_STABIL_MS
+//   (setelah ESP32 menyala & setiap kali sensor tersambung lagi).
+// - Jika sensor hilang saat dosing, pompa dimatikan dan siklus dilaporkan selesai (masuk cooldown).
+// Batasan: kabel sinyal dicabut total membuat pin "mengambang" (angka acak) dan tidak selalu
+// tertangkap; pasang resistor 100 kOhm dari pin TDS ke GND untuk mencegahnya.
+const float BATAS_ADC_SENSOR_MIN       = 40.0;   // ~0,03 V dari 4095
+const unsigned long SENSOR_STABIL_MS   = 10000;  // 10 detik
+bool sensorSah                  = false;  // Bacaan terakhir sah (ADC >= batas)
+unsigned long waktuSensorSahMulai = 0;    // millis saat sensor mulai terbaca sah terus-menerus
 
 // ============================================================================
 // 5. PENGATURAN MODE, AMBANG BATAS & COOLDOWN (SYNC DARI WEB)
@@ -459,6 +476,17 @@ void loop() {
     ppmFiltered = (EMA_ALPHA * ppmAverage) + ((1.0 - EMA_ALPHA) * ppmFiltered);
   }
 
+  // 6b. Cek sensor terbaca (perbaikan audit ulang R11)
+  bool sensorSahSekarang = (adcAverage >= BATAS_ADC_SENSOR_MIN);
+  if (sensorSahSekarang && !sensorSah) {
+    waktuSensorSahMulai = millis(); // Mulai hitung masa stabil
+    Serial.println("[SENSOR] Sensor terbaca. Dosing otomatis diizinkan setelah 10 detik stabil.");
+  } else if (!sensorSahSekarang && sensorSah) {
+    Serial.println("[SENSOR] Tidak terbaca! Cek kabel/probe. Dosing ditahan.");
+  }
+  sensorSah = sensorSahSekarang;
+  bool sensorSiap = sensorSah && (millis() - waktuSensorSahMulai >= SENSOR_STABIL_MS);
+
   // 7. KONTROL POMPA NUTRISI OTOMATIS:
   //    Rate Limiter: Maksimal 1 siklus pemompaan per periode cooldown (misal 60 menit)
   float batasTargetMax = (targetPpmMax > targetPpmMin) ? targetPpmMax : targetPpmMin;
@@ -485,7 +513,13 @@ void loop() {
       // Pompa terus jalan hingga larutan nutrisi merata mencapai batas max
       const unsigned long BATAS_MAX_DOSING_MS = 5UL * 60UL * 1000UL; // Safety timeout 5 menit
 
-      if (ppmFiltered >= batasTargetMax) {
+      if (!sensorSah) {
+        // Sensor hilang saat dosing (R11): PPM tidak bisa dipercaya -> hentikan & hitung sebagai siklus
+        Serial.println("[SAFETY] Sensor tidak terbaca saat dosing! Mematikan pompa untuk keamanan.");
+        kontrolPompa(false);
+        sedangDosing = false;
+        laporanDosingSelesai = true;
+      } else if (ppmFiltered >= batasTargetMax) {
         Serial.printf("[AUTO] TARGET TERCAPAI! PPM (%.1f) >= Batas Max (%.1f) -> Matikan Pompa (OFF)!\n", ppmFiltered, batasTargetMax);
         kontrolPompa(false);
         sedangDosing = false;
@@ -511,7 +545,12 @@ void loop() {
         }
       } else {
         // COOLDOWN SELESAI / SIAP SIKLUS:
-        if (ppmFiltered < targetPpmMin) {
+        if (!sensorSiap) {
+          // Sensor tidak terbaca / belum stabil 10 detik (R11): jangan mulai dosing, pompa tetap mati
+          if (pompaAktif) {
+            kontrolPompa(false);
+          }
+        } else if (ppmFiltered < targetPpmMin) {
           // PPM di bawah ambang minimum -> Nyalakan pompa dan mulai siklus baru!
           Serial.printf("[AUTO] PPM (%.1f) < Batas Min (%.1f) -> MULAI SIKLUS DOSING (ON)!\n", ppmFiltered, targetPpmMin);
           waktuMulaiSiklus = millis(); // Kunci awal siklus (Rate limiting aktif sejak detik ini!)
@@ -574,6 +613,10 @@ void loop() {
       unsigned long sisaMnt = sisaDetik / 60UL;
       unsigned long sisaDtk = sisaDetik % 60UL;
       Serial.printf(" [Cooldown: %lum %02lus (Maks 1x/periode)]", sisaMnt, sisaDtk);
+    } else if (!sensorSah) {
+      Serial.print(" [SENSOR TIDAK TERBACA -> Dosing Ditahan]");
+    } else if (!sensorSiap) {
+      Serial.print(" [Sensor Stabilisasi 10 dtk -> Dosing Ditahan]");
     } else {
       Serial.printf(" [Siap Siklus Baru jika < %.0f PPM]", targetPpmMin);
     }

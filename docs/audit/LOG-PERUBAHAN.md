@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-36 · Firmware: dosing ditahan saat sensor tidak terbaca  —  18 Des 2026
+- Temuan     : R11 (audit ulang ke-2)
+- Izin dari  : user, "Ya, usulkan R11" → "Ya, kerjakan R11" → "Ya, commit lokal"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: Rata-rata ADC < 40 (≈0,03 V) dianggap "sensor tidak terbaca". Dosing otomatis baru boleh mulai setelah sensor terbaca terus-menerus 10 detik (sejak ESP32 menyala / sensor tersambung lagi). Jika sensor hilang saat dosing, pompa dimatikan dan dosing dilaporkan selesai (masuk cooldown). Pesan baru di Serial Monitor. Mode manual, kalibrasi, dan cooldown tidak berubah.
+- Cara dicek : **Belum di-compile** (arduino-cli / kompiler C++ tidak ada); diff dibaca ulang. User perlu Verify & upload, lalu uji di alat (mode Auto): (1) angkat probe → pompa tetap mati, Serial "Tidak terbaca"; (2) celup lagi → "Sensor terbaca", ±10 detik kemudian "Siap Siklus Baru"; (3) angkat probe saat dosing → pompa langsung mati lalu cooldown.
+- Batasan   : kabel sinyal dicabut total bisa membuat pin mengambang (angka acak) dan tidak selalu tertangkap; saran resistor 100 kΩ pin 34 → GND.
+- Commit     : commit "fix(firmware): CP-36 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-35 · Pencatatan audit ulang ke-2 (R11–R14)  —  18 Des 2026
 - Temuan     : R11–R14 (bagian "🔁 Audit ulang ke-2" di CHECKPOINT-PERBAIKAN.md)
 - Izin dari  : user, "Ya, catat dulu"
