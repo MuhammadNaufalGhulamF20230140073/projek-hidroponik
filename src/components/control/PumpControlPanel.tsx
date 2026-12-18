@@ -92,7 +92,7 @@ interface PumpControlPanelProps {
     cooldown_enabled?: boolean;
     cooldown_max_cycles?: number;
     reset_cooldown?: boolean;
-  }) => Promise<any> | void;
+  }) => Promise<unknown> | void;
   onDirtyChange?: (isDirty: boolean) => void;
   saveRef?: React.MutableRefObject<(() => Promise<boolean>) | null>;
   discardRef?: React.MutableRefObject<(() => void) | null>;
@@ -171,8 +171,8 @@ export function PumpControlPanel({
       // Selalu kirim sinyal MATI terlebih dahulu (state: false) ke server & ESP32 demi keamanan!
       await onUpdateControl({ mode: newMode, state: false });
       showNotification(`MODE AKTIF: ${newMode === 'auto' ? 'OTOMATIS (SENSOR)' : 'MANUAL (SAKLAR)'}`);
-    } catch (err: any) {
-      alert(`Gagal beralih mode: ${err?.message || 'Terjadi kesalahan'}`);
+    } catch (err: unknown) {
+      alert(`Gagal beralih mode: ${(err instanceof Error && err.message) || 'Terjadi kesalahan'}`);
     } finally {
       setPendingMode(null);
     }
@@ -261,8 +261,8 @@ export function PumpControlPanel({
           : `PENGATURAN DISIMPAN: TANPA COOLDOWN (BEBAS ATURAN)`
       );
       return true;
-    } catch (err: any) {
-      alert(`Gagal menyimpan pengaturan: ${err?.message || 'Terjadi kesalahan sistem'}`);
+    } catch (err: unknown) {
+      alert(`Gagal menyimpan pengaturan: ${(err instanceof Error && err.message) || 'Terjadi kesalahan sistem'}`);
       return false;
     } finally {
       setIsSavingConfig(false);

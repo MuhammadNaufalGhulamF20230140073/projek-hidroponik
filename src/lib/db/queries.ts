@@ -2,8 +2,13 @@ import { sql, isDbConfigured, getDbConnectionString, mockDB } from './client';
 import { Pool } from '@neondatabase/serverless';
 import { SensorLog, SystemControl } from '../types/hidroponik';
 
+/** Ambil pesan dari error apa pun (catch menerima tipe unknown, audit #17). */
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 // Helper eksekusi SQL serbaguna (mendukung @vercel/postgres & Neon)
-async function executeQuery<T = any>(queryText: string, params: any[] = []): Promise<T[]> {
+async function executeQuery<T = Record<string, unknown>>(queryText: string, params: unknown[] = []): Promise<T[]> {
   const connStr = getDbConnectionString();
   if (!connStr) {
     throw new Error('Database connection string tidak ditemukan');
@@ -14,8 +19,8 @@ async function executeQuery<T = any>(queryText: string, params: any[] = []): Pro
     try {
       const res = await sql.query(queryText, params);
       return res.rows as T[];
-    } catch (err: any) {
-      console.warn('Fallback dari @vercel/postgres ke Neon Pool:', err.message);
+    } catch (err: unknown) {
+      console.warn('Fallback dari @vercel/postgres ke Neon Pool:', errorMessage(err));
     }
   }
 
@@ -96,8 +101,8 @@ async function ensureSchemaUpdated() {
     for (const sql of alterQueries) {
       try {
         await executeQuery(sql);
-      } catch (e: any) {
-        console.warn('ALTER system_control note:', e.message);
+      } catch (e: unknown) {
+        console.warn('ALTER system_control note:', errorMessage(e));
       }
     }
 
@@ -106,8 +111,8 @@ async function ensureSchemaUpdated() {
       VALUES ('default', 'auto', false, 560.0, 840.0, 60, true, 1, 0)
       ON CONFLICT (id) DO NOTHING;
     `);
-  } catch (err: any) {
-    console.warn('ensureSchemaUpdated notice:', err.message);
+  } catch (err: unknown) {
+    console.warn('ensureSchemaUpdated notice:', errorMessage(err));
   }
 }
 
@@ -129,9 +134,9 @@ export async function initDatabase() {
       status: 'success',
       message: 'Tabel database berhasil diinisialisasi!',
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error initDatabase:', error);
-    throw new Error(`Gagal inisialisasi tabel: ${error.message}`);
+    throw new Error(`Gagal inisialisasi tabel: ${errorMessage(error)}`);
   }
 }
 
@@ -276,7 +281,7 @@ export async function getSystemControl(): Promise<SystemControl> {
   }
 
   const queryControl = async () => {
-    const rows = await executeQuery<any>(
+    const rows = await executeQuery<Record<string, unknown>>(
       `SELECT id, pump_mode, pump_state, target_ppm_min, target_ppm_max, 
               COALESCE(cooldown_minutes, 60) AS cooldown_minutes, 
               COALESCE(cooldown_enabled, true) AS cooldown_enabled,
@@ -342,14 +347,14 @@ export async function getSystemControl(): Promise<SystemControl> {
       cooldown_max_cycles: 1,
       cycle_count: 0,
     };
-  } catch (error: any) {
-    console.warn('Fallback getSystemControl schema check:', error.message);
+  } catch (error: unknown) {
+    console.warn('Fallback getSystemControl schema check:', errorMessage(error));
     try {
       await ensureSchemaUpdated();
       const retryControl = await queryControl();
       if (retryControl) return retryControl;
-    } catch (e: any) {
-      console.warn('Second attempt getSystemControl failed:', e.message);
+    } catch (e: unknown) {
+      console.warn('Second attempt getSystemControl failed:', errorMessage(e));
     }
     // JANGAN kembali ke data simulasi (mockDB) saat database asli gagal:
     // nilai default itu bisa tertulis ke database dan terkirim ke ESP32 (perbaikan audit #5).
@@ -447,7 +452,7 @@ export async function updatePumpControl(params: {
 
   const executeUpsert = async () => {
     // Nilai VALUES hanya dipakai bila baris 'default' belum ada sama sekali.
-    const rows = await executeQuery<any>(
+    const rows = await executeQuery<Record<string, unknown>>(
       `INSERT INTO system_control (id, pump_mode, pump_state, target_ppm_min, target_ppm_max, cooldown_minutes, cooldown_enabled, cooldown_max_cycles, cycle_count, window_started_at, last_dosing_at, updated_at)
        VALUES ('default', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
        ON CONFLICT (id) DO UPDATE
@@ -474,8 +479,8 @@ export async function updatePumpControl(params: {
 
   try {
     return await executeUpsert();
-  } catch (err: any) {
-    console.warn('First UPSERT attempt failed, running ensureSchemaUpdated:', err.message);
+  } catch (err: unknown) {
+    console.warn('First UPSERT attempt failed, running ensureSchemaUpdated:', errorMessage(err));
     await ensureSchemaUpdated();
     return await executeUpsert();
   }

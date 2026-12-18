@@ -1,4 +1,5 @@
 import { sql } from '@vercel/postgres';
+import type { SensorLog } from '../types/hidroponik';
 
 // Cari connection string dari berbagai kemungkinan nama variabel Vercel / Neon
 export function getDbConnectionString(): string | null {
@@ -18,7 +19,7 @@ export function isDbConfigured(): boolean {
 
 // Fallback in-memory state saat dijalankan di local dev tanpa Vercel Postgres
 interface MockDB {
-  logs: any[];
+  logs: SensorLog[];
   control: {
     id: string;
     pump_mode: 'auto' | 'manual';

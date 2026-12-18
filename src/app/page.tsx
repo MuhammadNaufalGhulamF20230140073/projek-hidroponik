@@ -650,8 +650,8 @@ export default function DashboardPage() {
       }
       setShowManualAlert(false);
       setPendingTargetTab(null);
-    } catch (err: any) {
-      alert(`Gagal mengamankan sistem: ${err?.message || 'Terjadi kesalahan sistem'}`);
+    } catch (err: unknown) {
+      alert(`Gagal mengamankan sistem: ${(err instanceof Error && err.message) || 'Terjadi kesalahan sistem'}`);
     } finally {
       setIsSwitchingAuto(false);
     }

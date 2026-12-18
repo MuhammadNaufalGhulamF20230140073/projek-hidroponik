@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-22 · Tipe aman menggantikan `any`  —  18 Des 2026
+- Temuan     : #17
+- Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`, `src/lib/db/client.ts`, `src/components/control/PumpControlPanel.tsx`, `src/app/page.tsx`
+- Apa yang berubah: `catch (err: any)` → `catch (err: unknown)` (11 tempat; pesan diambil lewat `errorMessage()` / `err instanceof Error`), `executeQuery` memakai `Record<string, unknown>` dan `unknown[]`, `mockDB.logs` bertipe `SensorLog[]`, `Promise<any>` → `Promise<unknown>`. Teks pesan error tidak berubah.
+- Cara dicek : `tsc` bersih. Lint `src`: `no-explicit-any` 16 → 0 (total error `src` tinggal 3, semuanya `react-hooks/set-state-in-effect` di luar temuan audit). `npm test` 16 lulus. Skenario cooldown 34 langkah identik dengan CP-20. Pengecekan driver palsu CP-10 / CP-12 / CP-13 memberi hasil sama. Dashboard di browser tanpa error.
+- Batasan  : Angka "26 error" di audit kini 16 karena sebagian `any` sudah hilang di perbaikan sebelumnya. `npm run lint` di komputer ini ikut memeriksa folder lokal `.preview-v2` (bukan bagian repo) sehingga tetap menampilkan banyak error.
+- Commit     : commit "refactor(types): CP-22 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-21 · schema.sql sesuai skema terbaru + hapus import tak terpakai  —  18 Des 2026
 - Temuan     : #16 (bagian file `.ino` duplikat sudah selesai di CP-01)
 - Izin dari  : user, "Kerjakan #16 saja" lalu "Ya, commit lokal"
