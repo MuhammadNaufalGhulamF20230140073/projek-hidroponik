@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-10 · Pemeriksaan akhir — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `docs/ui/CHECKPOINT-UI.md`, `docs/ui/LOG-UI.md`
+- Apa yang berubah: Hasil cek akhir dicatat (lint, test, build, 5 ukuran layar, pop-up offline & login, backend tidak berubah). Tidak ada kode yang diubah.
+- Cara dicek : lihat tabel Hasil pemeriksaan akhir di CHECKPOINT-UI.md
+- Status push: belum
+
 ### UI-09 · Desktop halaman Pompa & Riwayat — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/control/ControlSummary.tsx` (baru), `src/app/page.tsx`

@@ -24,4 +24,21 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 | UI-07 | [x] | Sidebar tetap desktop |
 | UI-08 | [x] | Dashboard grid 12 kolom |
 | UI-09 | [x] | Desktop Pompa & Riwayat |
-| UI-10 | [ ] | Pemeriksaan akhir semua ukuran + semua pop-up |
+| UI-10 | [x] | Pemeriksaan akhir semua ukuran + semua pop-up |
+
+## 🔍 Hasil pemeriksaan akhir (UI-10)
+| Cek | Hasil |
+|-----|-------|
+| `npm run lint` | 0 error (6 peringatan lama `<img>`) |
+| `npm test` | lulus, 0 gagal |
+| `npm run build` | berhasil |
+| Backend tidak tersentuh | `git diff origin/main -- src/app/api src/lib database arduino` kosong |
+| 375px | bilah bawah, drawer, pindah halaman, tidak ada scroll ke samping |
+| 768px | tab segmented menempel saat scroll, bilah bawah tersembunyi |
+| 1024 / 1280 / 1440px | sidebar tetap, grid 12 kolom, Pompa + ringkasan, Riwayat + status DB |
+| Pop-up offline | tetap muncul saat membuka Pompa dengan alat offline |
+| Pop-up login | terbuka dari drawer (HP) dan header/sidebar (desktop) |
+
+**Belum bisa dicek di sini:** banner mode manual, pop-up "pindah halaman saat manual", dan pop-up "pengaturan belum disimpan". Semuanya butuh login admin dan alat online. Logikanya tidak diubah karena pindah halaman tetap lewat `handleSelectTab`, tetapi tetap perlu dicoba manual.
+
+**Catatan lama (bukan dari rombak ini):** pop-up offline tidak tertutup dengan tombol Escape.
