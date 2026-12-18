@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f4f5;
+  --foreground: #09090b;
 }
 
 @theme inline {
@@ -12,15 +12,87 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Token merek & ukuran (rombak UI-01) */
+@theme {
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fae1;
+  --color-brand-600: #0e7a48;
+  --color-brand-700: #0a5c36;
+  --color-brand-800: #084a2c;
+  --color-brand-900: #063a22;
+  --color-brand-950: #03241a;
+
+  /* Breakpoint xs dipakai di beberapa kartu, sebelumnya belum terdefinisi */
+  --breakpoint-xs: 30rem;
+
+  --animate-fade-in: ui-fade-in 180ms ease-out both;
+  --animate-pop-in: ui-pop-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-left: ui-slide-in-left 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-top: ui-slide-in-top 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ui-pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes ui-slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes ui-slide-in-top {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/*
+ * Kelas lama `animate-in fade-in zoom-in-95 slide-in-from-*` berasal dari paket
+ * yang tidak terpasang, jadi sebelumnya tidak berjalan sama sekali.
+ * Dipetakan ke animasi ringan di atas tanpa mengubah komponen pop-up.
+ */
+@utility animate-in {
+  animation: ui-fade-in 180ms ease-out both;
+}
+@utility zoom-in-95 {
+  animation: ui-pop-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility slide-in-from-left {
+  animation: ui-slide-in-left 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility slide-in-from-top-4 {
+  animation: ui-slide-in-top 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Jarak aman untuk poni & garis home iPhone (viewportFit: cover) */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 4.5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  text-rendering: optimizeLegibility;
 }

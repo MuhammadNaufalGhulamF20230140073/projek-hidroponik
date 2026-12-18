@@ -15,7 +15,7 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 | CP | Status | Isi |
 |----|--------|-----|
 | UI-00 | [x] | Branch `rafa/ui` + dokumen rancangan & checkpoint |
-| UI-01 | [ ] | Dasar tampilan: font Geist, safe area, token warna, animasi |
+| UI-01 | [x] | Dasar tampilan: font Geist, safe area, token warna, animasi |
 | UI-02 | [ ] | Header dipindah ke `AppHeader.tsx` (refactor) |
 | UI-03 | [ ] | Header baru satu baris; chip jeda hanya tablet ke atas |
 | UI-04 | [ ] | **A** Bilah bawah HP |
