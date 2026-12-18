@@ -12,7 +12,10 @@
       agar tidak over-nutrisi!
     - Cooldown TIDAK AKAN di-reset saat pompa mati, hidup, atau saat user mengubah angka!
  2. Mode MANUAL:
-    - Saklar pompa 100% mengikuti tombol ON / OFF di Web Dashboard secara realtime.
+    - Saklar pompa mengikuti tombol ON / OFF di Web Dashboard secara realtime.
+    - Pengaman: pompa mati sendiri setelah 10 menit menyala, atau jika 30 detik
+      tidak ada balasan server. Setelah itu (dan setelah ESP32 baru menyala),
+      perintah ON lama diabaikan sampai web mengirim OFF lalu ON lagi.
     - Relay Pin 23: HIGH = MENYALA (ON), LOW = MATI (OFF).
  ==============================================================================
 */
@@ -71,6 +74,17 @@ int serverCooldownRemaining = 0;     // Sisa detik cooldown dari server Vercel
 
 bool laporanMulaiDosing     = false; // Flag lapor ke Vercel: siklus baru saja mulai
 bool laporanDosingSelesai    = false; // Flag lapor ke Vercel: target tercapai, pompa mati
+
+// Pengaman mode MANUAL (perbaikan audit #4):
+// - Pompa manual dimatikan otomatis setelah BATAS_MANUAL_ON_MS.
+// - Pompa manual dimatikan jika tidak ada balasan server selama BATAS_TANPA_BALASAN_MS.
+// - Setelah dimatikan pengaman (atau setelah ESP32 baru menyala), perintah ON lama
+//   diabaikan sampai web mengirim OFF dulu, lalu ON lagi.
+const unsigned long BATAS_MANUAL_ON_MS     = 10UL * 60UL * 1000UL; // 10 menit
+const unsigned long BATAS_TANPA_BALASAN_MS = 30UL * 1000UL;        // 30 detik
+unsigned long waktuManualOn       = 0;    // millis saat pompa dinyalakan dari saklar web
+unsigned long waktuBalasanTerakhir = 0;   // millis saat terakhir dapat balasan sah (HTTP 200)
+bool manualTerkunci               = true; // true = abaikan ON sampai web mengirim OFF (aktif sejak boot)
 
 unsigned long waktuKirim    = 0;
 const unsigned long INTERVAL_KIRIM_AUTO   = 4000; // Kirim data setiap 4 detik saat AUTO
@@ -149,6 +163,9 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
   if (httpCode > 0) {
     String response = http.getString();
     Serial.printf("[HTTP] Sukses (%d): %s\n", httpCode, response.c_str());
+    if (httpCode == 200) {
+      waktuBalasanTerakhir = millis(); // Server membalas normal (dipakai pengaman putus koneksi)
+    }
 
     // 1. Parsing Mode Operasi ('auto' vs 'manual')
     if (response.indexOf("\"mode\":\"manual\"") != -1) {
@@ -156,6 +173,7 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
         Serial.println("[MODE] Mode berganti ke MANUAL");
         modeOperasi = "manual";
         sedangDosing = false;
+        waktuManualOn = millis(); // Batas waktu manual dihitung mulai dari pergantian mode
       }
     } else if (response.indexOf("\"mode\":\"auto\"") != -1) {
       if (modeOperasi != "auto") {
@@ -247,6 +265,15 @@ void kirimDataKeVercel(int adcRaw, float teganganRaw, float ppmRaw, float ppmSta
     // 5. Jika mode MANUAL: Eksekusi tombol Saklar Web langsung & cetek seketika!
     if (modeOperasi == "manual") {
       bool serverPumpState = (response.indexOf("\"state\":true") != -1);
+      if (!serverPumpState) {
+        if (manualTerkunci) Serial.println("[SAFETY] Web mengirim OFF -> kunci pengaman manual dilepas.");
+        manualTerkunci = false;        // Web sudah OFF -> ON berikutnya boleh dijalankan
+      } else if (manualTerkunci) {
+        serverPumpState = false;       // Abaikan perintah ON lama (tekan OFF lalu ON di web)
+      }
+      if (serverPumpState && !pompaAktif) {
+        waktuManualOn = millis();      // Mulai hitung batas waktu menyala manual
+      }
       if (pompaAktif != serverPumpState) {
         Serial.printf("[KONTROL MANUAL] Saklar Web Berubah! Pompa -> %s\n", serverPumpState ? "ON (AKTIF)" : "OFF (MATI)");
         kontrolPompa(serverPumpState);
@@ -403,7 +430,20 @@ void loop() {
       }
     }
   }
-  // Catatan: Jika mode MANUAL, saklar pompa 100% mengikuti tombol dari Web Vercel
+  // Catatan: Jika mode MANUAL, saklar pompa mengikuti tombol dari Web Vercel,
+  // dengan pengaman batas waktu menyala dan pengaman putus koneksi.
+  if (modeOperasi == "manual" && pompaAktif) {
+    unsigned long sekarangManual = millis();
+    if (sekarangManual - waktuManualOn > BATAS_MANUAL_ON_MS) {
+      Serial.println("[SAFETY] Pompa manual menyala > 10 menit! Dimatikan otomatis. Tekan OFF lalu ON di web untuk menyalakan lagi.");
+      kontrolPompa(false);
+      manualTerkunci = true;
+    } else if (sekarangManual - waktuBalasanTerakhir > BATAS_TANPA_BALASAN_MS) {
+      Serial.println("[SAFETY] Tidak ada balasan server > 30 detik! Pompa manual dimatikan untuk keamanan.");
+      kontrolPompa(false);
+      manualTerkunci = true;
+    }
+  }
 
   // 8. Tampilkan data ke Serial Monitor
   Serial.print("[SENSOR] ADC: ");
