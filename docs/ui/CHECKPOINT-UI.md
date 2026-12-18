@@ -4,7 +4,7 @@ Rancangan: [RANCANGAN-UI.md](RANCANGAN-UI.md) · Riwayat detail: [LOG-UI.md](LOG
 
 ## 📜 Aturan kerja
 1. **Tanya dulu.** Perubahan di luar daftar ini wajib izin user. Untuk UI-00..UI-10 user memberi izin borongan ("kerjakan semua gas", 18 Des 2026).
-2. **Tidak ada push.** Semua commit lokal di branch `rafa/ui` (dibuat dari `origin/main` dd6d1fe). Tidak ada `git push`, deploy, atau PR kecuali diminta.
+2. **Tidak ada push.** Semua commit lokal di branch `rafa/ui` (dibuat dari `origin/main` dd6d1fe). Tidak ada `git push`, deploy, atau PR kecuali diminta. **UI-00..UI-10 sudah di-push langsung ke `main` atas permintaan user ("gas langsung push main", 18 Des 2026).**
 3. **Satu checkpoint = satu commit**, dicatat di LOG-UI.md dan dicentang di sini.
 4. **Backend tidak disentuh** (`src/app/api`, `src/lib`, `database`, `arduino`).
 5. **Bisa dibatalkan** dengan `git revert <hash>`.
