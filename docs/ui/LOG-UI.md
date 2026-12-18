@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-06 · Tab segmented tablet (C) — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/layout/TabletTabs.tsx` (baru), `src/app/page.tsx`
+- Apa yang berubah: Di layar 768–1023px ada tab segmented 3 menu yang menempel tepat di bawah header saat di-scroll. Bilah bawah HP tidak tampil di ukuran ini. Pindah tab tetap lewat handleSelectTab.
+- Cara dicek : lint 0 error, tsc lolos; 768px: tab menempel saat scroll, bilah bawah tersembunyi
+- Status push: belum
+
 ### UI-05 · Drawer jadi menu sekunder (B) — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/layout/NavPanel.tsx` (baru), `src/components/Sidebar.tsx`, `src/app/page.tsx`

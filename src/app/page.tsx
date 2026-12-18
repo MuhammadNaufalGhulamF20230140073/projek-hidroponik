@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { TabletTabs } from '@/components/layout/TabletTabs';
 import { StatusBanner } from '@/components/dashboard/StatusBanner';
 import { SensorChart } from '@/components/dashboard/SensorChart';
 import { PumpControlPanel } from '@/components/control/PumpControlPanel';
@@ -782,6 +783,9 @@ export default function DashboardPage() {
           onAdminClick={handleAdminClick}
           onRefresh={() => syncAllData(true)}
         />
+
+        {/* Navigasi utama tablet (768–1023px) */}
+        <TabletTabs activeTab={activeTab} onSelect={handleSelectTab} manualWarning={isManualMode} />
 
         {/* Banner Server/Database Bermasalah (perbaikan audit ulang R4) */}
         {serverProblem && (
