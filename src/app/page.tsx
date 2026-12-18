@@ -730,14 +730,14 @@ export default function DashboardPage() {
 
       {/* Toast Notifikasi Device Sudah Normal */}
       {showDeviceNormalToast && (
-        <div className="fixed top-4 right-3 sm:right-6 z-50 flex items-center gap-3 p-3.5 sm:px-4 sm:py-3 rounded-2xl border-2 border-emerald-500 bg-white text-zinc-950 shadow-2xl ring-4 ring-emerald-500/10 font-sans text-xs animate-in slide-in-from-top-4 fade-in duration-200">
-          <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+        <div className="fixed top-4 right-3 sm:right-6 z-50 flex items-center gap-3 p-3.5 sm:px-4 sm:py-3 rounded-2xl border-2 border-brand-700 bg-white text-zinc-950 shadow-2xl ring-4 ring-brand-700/10 font-sans text-xs animate-in slide-in-from-top-4 fade-in duration-200">
+          <div className="p-1.5 rounded-xl bg-brand-100 text-brand-700 shrink-0">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="pr-2">
-            <div className="font-extrabold text-emerald-950 flex items-center gap-1.5">
+            <div className="font-extrabold text-brand-950 flex items-center gap-1.5">
               <span>Device Sudah Normal!</span>
-              <span className="text-[10px] uppercase font-mono font-bold px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded">Online</span>
+              <span className="text-[10px] uppercase font-mono font-bold px-1.5 py-0.2 bg-brand-100 text-brand-800 rounded">Online</span>
             </div>
             <p className="text-[11px] text-zinc-600 font-medium mt-0.5">
               Alat fisik ESP32 telah terhubung kembali. Semua fitur kontrol siap digunakan.
@@ -805,7 +805,7 @@ export default function DashboardPage() {
 
         {/* Banner Server/Database Bermasalah (perbaikan audit ulang R4) */}
         {serverProblem && (
-          <div role="alert" className="px-3 sm:px-6 py-2 text-xs font-mono font-bold flex flex-wrap items-center justify-between gap-2 border-b shadow-2xs bg-amber-50 text-amber-950 border-amber-300">
+          <div role="alert" className="px-3 sm:px-6 py-2 text-xs font-mono font-bold flex flex-wrap items-center justify-between gap-2 border-b shadow-2xs bg-accent-50 text-accent-950 border-accent-400">
             <span className="min-w-0">
               ⚠️ SERVER / DATABASE BERMASALAH — data terbaru tidak bisa dibaca. Ini belum tentu berarti alat mati;
               angka &amp; riwayat yang tampil adalah data terakhir yang berhasil dibaca.
@@ -813,7 +813,7 @@ export default function DashboardPage() {
             <button
               onClick={() => syncAllData(true)}
               disabled={isRefreshing}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold cursor-pointer shadow-xs transition disabled:opacity-60 shrink-0"
+              className="px-2.5 py-1 rounded-lg bg-accent-400 hover:bg-accent-500 text-accent-950 text-[10px] font-bold cursor-pointer shadow-xs transition disabled:opacity-60 shrink-0"
             >
               {isRefreshing ? 'Mencoba...' : 'Coba Lagi'}
             </button>
@@ -824,12 +824,12 @@ export default function DashboardPage() {
         {isManualMode && (
           <div className={`px-3 sm:px-6 py-2 text-xs font-mono font-bold flex flex-wrap items-center justify-between gap-2 border-b shadow-2xs transition-colors duration-200 ${
             isPumpActive 
-              ? 'bg-rose-100/90 text-rose-950 border-rose-400' 
-              : 'bg-amber-50 text-amber-950 border-amber-300'
+              ? 'bg-danger-100 text-danger-950 border-danger-600' 
+              : 'bg-accent-50 text-accent-950 border-accent-400'
           }`}>
             <div className="flex items-center gap-2 min-w-0">
               <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                isPumpActive ? 'bg-rose-600 animate-ping' : 'bg-amber-500'
+                isPumpActive ? 'bg-danger-600 animate-ping' : 'bg-accent-400'
               }`} />
               <span className="truncate">
                 {isPumpActive 
@@ -840,7 +840,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => handleUpdateControl({ mode: 'auto', state: false })}
-                className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold cursor-pointer shadow-xs transition"
+                className="px-2.5 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10px] font-bold cursor-pointer shadow-xs transition"
               >
                 Ubah ke Otomatis
               </button>
@@ -875,7 +875,7 @@ export default function DashboardPage() {
                 <div className="col-span-12 xl:col-span-7 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
                     <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
-                      <Droplets className="h-4 w-4 text-emerald-700" />
+                      <Droplets className="h-4 w-4 text-brand-700" />
                       KADAR NUTRISI AIR (TDS)
                     </span>
                     
@@ -886,19 +886,19 @@ export default function DashboardPage() {
                           <>
                             <span className={`px-1.5 py-0.5 rounded border ${
                               cooldown.is_in_cooldown 
-                                ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse' 
+                                ? 'bg-accent-100 text-accent-950 border-accent-400 animate-pulse' 
                                 : 'bg-zinc-100 text-zinc-600 border-zinc-200'
                             }`}>
                               {cooldown.is_in_cooldown 
                                 ? `⏳ ${Math.floor(cooldown.remaining_seconds / 60)}m ${(cooldown.remaining_seconds % 60).toString().padStart(2, '0')}s` 
                                 : '⏱️ JEDA SIAP'}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span className="px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200">
                               NYALA: {cooldown.current_cycles ?? 0}/{cooldown.max_cycles ?? 1}x
                             </span>
                           </>
                         ) : (
-                          <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">
+                          <span className="px-1.5 py-0.5 rounded bg-accent-50 text-accent-950 border border-accent-300">
                             BEBAS JEDA
                           </span>
                         )}
@@ -906,7 +906,7 @@ export default function DashboardPage() {
 
                       <span className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors duration-300 ${
                         isPumpActive
-                          ? 'bg-emerald-100 text-emerald-950 border-emerald-400'
+                          ? 'bg-brand-700 text-white border-brand-800'
                           : 'bg-zinc-100 text-zinc-800 border-zinc-300'
                       }`}>
                         {isPumpActive
@@ -924,12 +924,12 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right font-mono text-xs">
                       <span className="text-zinc-700 block text-[10px] font-bold">DATA MENTAH</span>
-                      <span className="font-extrabold text-amber-800">{showValue(`${telemetry.ppmRaw.toFixed(1)} ppm`)}</span>
+                      <span className="font-extrabold text-accent-700">{showValue(`${telemetry.ppmRaw.toFixed(1)} ppm`)}</span>
                     </div>
                   </div>
                   <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-zinc-200 flex flex-col xs:flex-row xs:justify-between gap-1 font-mono text-xs text-zinc-900 font-bold">
                     <span>
-                      STATUS BACAAN: <strong className="text-emerald-700">Stabil (Tersaring)</strong>
+                      STATUS BACAAN: <strong className="text-brand-700">Stabil (Tersaring)</strong>
                     </span>
                     <span>
                       SELISIH FILTER: <strong className="text-zinc-950">{showValue(`${rawDelta} ppm`)}</strong>
@@ -941,10 +941,10 @@ export default function DashboardPage() {
                 <div className="col-span-12 xl:col-span-5 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-5 xl:p-6 shadow-xs hover:shadow-sm transition">
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-zinc-200 pb-2.5 sm:pb-3">
                     <span className="font-mono text-[11px] sm:text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
-                      <Cpu className="h-4 w-4 shrink-0 text-sky-800" />
+                      <Cpu className="h-4 w-4 shrink-0 text-brand-700" />
                       SINYAL LISTRIK SENSOR &amp; SUHU
                     </span>
-                    <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900 border border-emerald-300">
+                    <span className="shrink-0 rounded bg-brand-100 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-800 border border-brand-200">
                       SENSOR AKTIF
                     </span>
                   </div>
@@ -965,7 +965,7 @@ export default function DashboardPage() {
                       SUHU AIR ACUAN: <strong className="text-zinc-950">{telemetry.temperature.toFixed(1)} &deg;C</strong>
                     </span>
                     <span>
-                      KONDISI LISTRIK: <strong className="text-emerald-700">Normal &amp; Terkalibrasi</strong>
+                      KONDISI LISTRIK: <strong className="text-brand-700">Normal &amp; Terkalibrasi</strong>
                     </span>
                   </div>
                 </div>

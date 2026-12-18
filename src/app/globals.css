@@ -8,19 +8,36 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-app);
+  --font-mono: var(--font-mono-app);
 }
 
-/* Token merek & ukuran (rombak UI-01) */
+/* Palet Warna Resmi: #004029 (Hijau Utama), #F6B800 (Emas Aksen), #932520 (Merah Peringatan) */
 @theme {
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fae1;
-  --color-brand-600: #0e7a48;
-  --color-brand-700: #0a5c36;
-  --color-brand-800: #084a2c;
-  --color-brand-900: #063a22;
-  --color-brand-950: #03241a;
+  --color-brand-50: #eef5f1;
+  --color-brand-100: #d5e7dd;
+  --color-brand-200: #add0bd;
+  --color-brand-500: #0c6b47;
+  --color-brand-600: #065538;
+  --color-brand-700: #004029;
+  --color-brand-800: #003320;
+  --color-brand-900: #002618;
+  --color-brand-950: #00190f;
+
+  --color-accent-50: #fef9e6;
+  --color-accent-100: #fdf0bf;
+  --color-accent-300: #f9d14d;
+  --color-accent-400: #f6b800;
+  --color-accent-500: #d99f00;
+  --color-accent-700: #8f6500;
+  --color-accent-950: #3d2900;
+
+  --color-danger-50: #fbeeed;
+  --color-danger-100: #f5d8d6;
+  --color-danger-300: #de9793;
+  --color-danger-600: #932520;
+  --color-danger-700: #7a1d19;
+  --color-danger-950: #3b0b09;
 
   /* Breakpoint xs dipakai di beberapa kartu, sebelumnya belum terdefinisi */
   --breakpoint-xs: 30rem;
@@ -92,7 +109,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans-app), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "tnum" 1, "cv11" 1;
   text-rendering: optimizeLegibility;
 }

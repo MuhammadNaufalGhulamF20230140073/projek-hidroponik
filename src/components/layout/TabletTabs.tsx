@@ -30,7 +30,7 @@ export function TabletTabs({ activeTab, onSelect, manualWarning = false }: Table
             >
               <Icon className="h-4 w-4" />
               {short}
-              {id === 'control' && manualWarning && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
+              {id === 'control' && manualWarning && <span className="h-1.5 w-1.5 rounded-full bg-danger-600" />}
             </button>
           );
         })}

@@ -66,7 +66,7 @@ export function NavList({
                   <span className="flex items-center gap-1.5 truncate text-sm font-medium">
                     {title}
                     {id === 'control' && manualWarning && (
-                      <span className="rounded bg-rose-100 px-1.5 py-px text-[10px] font-semibold text-rose-700">Manual</span>
+                      <span className="rounded bg-danger-100 px-1.5 py-px text-[10px] font-semibold text-danger-700">Manual</span>
                     )}
                   </span>
                   <span className={`block truncate text-xs ${active ? 'text-brand-800/80' : 'text-zinc-500'}`}>{desc}</span>
@@ -81,9 +81,9 @@ export function NavList({
 }
 
 const CONN_COPY = {
-  online: { title: 'Alat terhubung', desc: 'ESP32 mengirim data', dot: 'bg-emerald-500', box: 'bg-emerald-50/70 ring-emerald-600/15' },
-  offline: { title: 'Alat terputus', desc: 'Ketuk untuk panduan cek alat', dot: 'bg-rose-500', box: 'bg-rose-50 ring-rose-600/20 hover:bg-rose-100/70' },
-  server: { title: 'Server bermasalah', desc: 'Ketuk untuk mencoba lagi', dot: 'bg-amber-500', box: 'bg-amber-50 ring-amber-600/20 hover:bg-amber-100/70' },
+  online: { title: 'Alat terhubung', desc: 'ESP32 mengirim data', dot: 'bg-brand-700', box: 'bg-brand-50/80 ring-brand-700/20' },
+  offline: { title: 'Alat terputus', desc: 'Ketuk untuk panduan cek alat', dot: 'bg-danger-600', box: 'bg-danger-50 ring-danger-600/25 hover:bg-danger-100/70' },
+  server: { title: 'Server bermasalah', desc: 'Ketuk untuk mencoba lagi', dot: 'bg-accent-400', box: 'bg-accent-50 ring-accent-500/35 hover:bg-accent-100/70' },
 } as const;
 
 export function StatusCard({
@@ -117,7 +117,7 @@ export function StatusCard({
       >
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           {conn === 'online' && (
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
           )}
           <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${c.dot}`} />
         </span>

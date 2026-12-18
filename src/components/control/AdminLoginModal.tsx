@@ -67,7 +67,7 @@ function LoginForm({ onClose, onSuccess }: Omit<AdminLoginModalProps, 'isOpen'>)
         </button>
 
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 shrink-0">
+          <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700 shrink-0">
             <Lock className="h-5 w-5" />
           </div>
           <div className="pr-6">
@@ -93,7 +93,7 @@ function LoginForm({ onClose, onSuccess }: Omit<AdminLoginModalProps, 'isOpen'>)
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-zinc-300 pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              className="w-full rounded-xl border border-zinc-300 pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700"
             />
             {/* Tombol lihat / sembunyikan password saat mengetik */}
             <button
@@ -108,7 +108,7 @@ function LoginForm({ onClose, onSuccess }: Omit<AdminLoginModalProps, 'isOpen'>)
             </button>
           </div>
           {error && (
-            <p role="alert" className="text-xs font-semibold text-red-700">
+            <p role="alert" className="text-xs font-semibold text-danger-600">
               {error}
             </p>
           )}
@@ -117,7 +117,7 @@ function LoginForm({ onClose, onSuccess }: Omit<AdminLoginModalProps, 'isOpen'>)
         <button
           type="submit"
           disabled={isSubmitting || !password}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Masuk

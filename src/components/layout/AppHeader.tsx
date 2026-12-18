@@ -27,20 +27,20 @@ interface AppHeaderProps {
 
 const STATUS_STYLE = {
   online: {
-    pill: 'bg-emerald-50 text-emerald-900 ring-emerald-600/20',
-    dot: 'bg-emerald-500',
+    pill: 'bg-brand-50 text-brand-800 ring-brand-700/25',
+    dot: 'bg-brand-700',
     long: 'Alat terhubung',
     short: 'Online',
   },
   offline: {
-    pill: 'bg-rose-50 text-rose-900 ring-rose-600/30 hover:bg-rose-100',
-    dot: 'bg-rose-500',
+    pill: 'bg-danger-50 text-danger-700 ring-danger-600/30 hover:bg-danger-100',
+    dot: 'bg-danger-600',
     long: 'Terputus · cek alat',
     short: 'Offline',
   },
   server: {
-    pill: 'bg-amber-50 text-amber-950 ring-amber-600/30 hover:bg-amber-100',
-    dot: 'bg-amber-500',
+    pill: 'bg-accent-50 text-accent-950 ring-accent-500/40 hover:bg-accent-100',
+    dot: 'bg-accent-400',
     long: 'Server bermasalah',
     short: 'Server',
   },
@@ -99,7 +99,7 @@ export function AppHeader({
             <span
               className={`hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium tabular-nums ring-1 ring-inset ${
                 cooldown.is_in_cooldown
-                  ? 'bg-amber-50 text-amber-900 ring-amber-600/25'
+                  ? 'bg-accent-50 text-accent-950 ring-accent-500/40'
                   : 'bg-zinc-50 text-zinc-600 ring-zinc-900/10'
               }`}
               title="Jeda antar penyalaan pompa otomatis"
@@ -129,7 +129,7 @@ export function AppHeader({
           >
             <span className="relative flex h-2 w-2">
               {conn === 'online' && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
               )}
               <span className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`} />
             </span>

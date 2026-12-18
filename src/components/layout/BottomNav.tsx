@@ -35,7 +35,7 @@ export function BottomNav({ activeTab, onSelect, manualWarning = false }: Bottom
                 >
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
                   {id === 'control' && manualWarning && (
-                    <span className="absolute right-3 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                    <span className="absolute right-3 top-1 h-2 w-2 rounded-full bg-danger-600 ring-2 ring-white" />
                   )}
                 </span>
                 <span className={active ? 'font-semibold text-brand-800' : 'text-zinc-500'}>{short}</span>

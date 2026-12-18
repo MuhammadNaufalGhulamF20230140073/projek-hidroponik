@@ -354,7 +354,7 @@ export function PumpControlPanel({
 
           <span className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold border transition-all duration-300 ${
             isSwitchActive 
-              ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' 
+              ? 'bg-brand-700 text-white border-brand-800 shadow-xs' 
               : 'bg-zinc-100 text-zinc-700 border-zinc-200'
           }`}>
             {isSwitchActive ? '● POMPA ON' : '○ POMPA OFF'}
@@ -393,7 +393,7 @@ export function PumpControlPanel({
       {/* Banner Peringatan Menonjol Jika Alat Fisik Offline
           (tidak tampil saat server bermasalah: halaman sudah menampilkan banner server, R4) */}
       {!isOnline && !serverProblem && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 font-sans shadow-2xs animate-in fade-in duration-200">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl border-2 border-danger-600 bg-danger-50 text-danger-950 font-sans shadow-2xs animate-in fade-in duration-200">
           <div className="flex items-start gap-2.5">
             <div className="p-2 rounded-lg bg-rose-100 text-rose-700 shrink-0 mt-0.5">
               <WifiOff className="h-5 w-5 animate-pulse" />
@@ -453,7 +453,7 @@ export function PumpControlPanel({
             title={!isOnline ? 'Alat offline: pindah ke Otomatis tetap bisa (pompa ikut dimatikan)' : undefined}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer ${
               control.pump_mode === 'auto'
-                ? 'bg-emerald-700 text-white shadow-xs font-extrabold'
+                ? 'bg-brand-700 text-white shadow-xs font-extrabold'
                 : 'text-zinc-700 hover:text-zinc-950 hover:bg-white/60'
             } ${pendingMode === 'auto' ? 'opacity-75' : ''}`}
           >
@@ -560,7 +560,7 @@ export function PumpControlPanel({
                   type="button"
                   disabled={pendingMode !== null || isSavingConfig || !isOnline}
                   onClick={handleRestartPump}
-                  className="flex items-center justify-center gap-2 py-3 px-4 text-xs font-extrabold rounded-xl border border-emerald-700 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center justify-center gap-2 py-3 px-4 text-xs font-extrabold rounded-xl border border-brand-800 bg-brand-700 hover:bg-brand-800 text-white shadow-xs cursor-pointer active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Power className="h-4 w-4" />
                   NYALAKAN LAGI (10 MENIT)
@@ -586,8 +586,8 @@ export function PumpControlPanel({
                 disabled
                 className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-black rounded-xl border shadow-sm transition-all duration-200 cursor-wait opacity-90 text-white ${
                   pendingPumpState
-                    ? 'border-emerald-700 bg-emerald-600 ring-2 ring-emerald-500/30'
-                    : 'border-rose-700 bg-rose-600 ring-2 ring-rose-500/30'
+                    ? 'border-brand-800 bg-brand-700 ring-2 ring-brand-700/30'
+                    : 'border-danger-700 bg-danger-600 ring-2 ring-danger-600/30'
                 }`}
               >
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -598,7 +598,7 @@ export function PumpControlPanel({
                 type="button"
                 disabled={pendingMode !== null || isSavingConfig}
                 onClick={() => handleTogglePumpState(false)}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-rose-700 bg-rose-600 hover:bg-rose-700 text-white shadow-xs ring-2 ring-rose-500/25 transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-danger-700 bg-danger-600 hover:bg-danger-700 text-white shadow-xs ring-2 ring-danger-600/25 transition-all duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <Power className="h-4 w-4" />
                 MATIKAN POMPA (OFF)
@@ -608,7 +608,7 @@ export function PumpControlPanel({
                 type="button"
                 disabled={pendingMode !== null || isSavingConfig || !isOnline}
                 onClick={() => handleTogglePumpState(true)}
-                className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-emerald-700 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-500/25 transition-all duration-200 ${
+                className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-brand-800 bg-brand-700 hover:bg-brand-800 text-white shadow-xs ring-2 ring-brand-700/25 transition-all duration-200 ${
                   !isOnline ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.98]'
                 }`}
               >
@@ -834,7 +834,7 @@ export function PumpControlPanel({
                       disabled={!isDirty || isSavingConfig || pendingMode !== null || pendingPumpState !== null || !isOnline}
                       className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold font-mono transition-all duration-200 ${
                         isDirty && !isSavingConfig && isOnline
-                          ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs cursor-pointer active:scale-95 ring-2 ring-emerald-500/20 font-black'
+                          ? 'bg-brand-700 hover:bg-brand-800 text-white shadow-xs cursor-pointer active:scale-95 ring-2 ring-brand-700/20 font-black'
                           : 'bg-zinc-200 border border-zinc-200 text-zinc-400 cursor-not-allowed opacity-60'
                       }`}
                       title={!isOnline ? 'Alat offline: Kontrol terkunci' : isDirty ? 'Simpan perubahan ke alat ESP32' : 'Tidak ada perubahan untuk disimpan'}
@@ -960,7 +960,7 @@ export function PumpControlPanel({
                           !isOnline ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
                         } ${
                           cooldownEnabled
-                            ? 'bg-emerald-700 text-white shadow-xs font-extrabold'
+                            ? 'bg-brand-700 text-white shadow-xs font-extrabold'
                             : 'text-zinc-600 hover:text-zinc-900 hover:bg-white/60'
                         }`}
                       >
