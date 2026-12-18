@@ -1,51 +1,47 @@
 import { NextResponse } from 'next/server';
 import { getSystemControl, updatePumpControl } from '@/lib/db/queries';
+import { checkAdmin } from '@/lib/security/auth';
+import { assertSameOrigin, handleRouteError, jsonError, readJsonObject } from '@/lib/security/http';
+import { parseControlInput } from '@/lib/security/validate';
 
 /**
  * GET /api/control
- * Membaca status mode dan switch pompa
+ * Membaca status mode dan switch pompa (publik, hanya baca — dipakai pelihat juga)
  */
 export async function GET() {
   try {
     const control = await getSystemControl();
     return NextResponse.json({ success: true, control });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Gagal membaca kontrol' },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleRouteError(error, 'GET /api/control', 'Gagal membaca kontrol');
   }
 }
 
 /**
  * POST /api/control
- * Mengubah mode, saklar pompa, ambang batas PPM, atau jeda cooldown
+ * Mengubah mode, saklar pompa, ambang batas PPM, atau jeda cooldown.
+ * Wajib login admin (perbaikan audit #2).
  */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const mode = body.mode !== undefined ? (body.mode === 'manual' ? 'manual' : 'auto') : undefined;
-    // Jika beralih mode dan state tidak ditentukan, pastikan pompa dimatikan terlebih dahulu demi keselamatan (state: false)
-    const state = body.state !== undefined 
-      ? Boolean(body.state) 
-      : (mode !== undefined ? false : undefined);
-    const target_ppm_min = body.target_ppm_min !== undefined ? Number(body.target_ppm_min) : undefined;
-    const target_ppm_max = body.target_ppm_max !== undefined ? Number(body.target_ppm_max) : undefined;
-    const cooldown_minutes = body.cooldown_minutes !== undefined ? Number(body.cooldown_minutes) : undefined;
-    const cooldown_enabled = body.cooldown_enabled !== undefined ? Boolean(body.cooldown_enabled) : undefined;
-    const cooldown_max_cycles = body.cooldown_max_cycles !== undefined ? Math.max(1, Number(body.cooldown_max_cycles)) : undefined;
-    // Cooldown TETAP berjalan dan tidak di-reset otomatis saat ubah angka/mode
-    const reset_cooldown = Boolean(body.reset_cooldown);
+    assertSameOrigin(req);
 
+    const auth = checkAdmin(req);
+    if (!auth.ok) return jsonError(auth.status, auth.error);
+
+    const body = await readJsonObject(req);
+    const current = await getSystemControl();
+    const input = parseControlInput(body, current);
+
+    // Jika beralih mode dan state tidak ditentukan, matikan pompa dulu demi keselamatan
+    if (input.mode !== undefined && input.state === undefined) {
+      input.state = false;
+    }
+
+    // Cooldown TETAP berjalan dan tidak di-reset otomatis saat ubah angka/mode
     const updated = await updatePumpControl({
-      mode,
-      state,
-      target_ppm_min,
-      target_ppm_max,
-      cooldown_minutes,
-      cooldown_enabled,
-      cooldown_max_cycles,
-      reset_cooldown,
+      ...input,
+      reset_cooldown: input.reset_cooldown === true,
     });
 
     return NextResponse.json({
@@ -53,10 +49,7 @@ export async function POST(req: Request) {
       message: 'Konfigurasi kontrol berhasil diperbarui',
       control: updated,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Gagal memperbarui kontrol' },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleRouteError(error, 'POST /api/control', 'Gagal memperbarui kontrol');
   }
 }
