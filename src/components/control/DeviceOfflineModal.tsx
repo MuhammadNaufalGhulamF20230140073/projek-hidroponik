@@ -22,8 +22,13 @@ export function DeviceOfflineModal({
   lastSeenSeconds = 9999,
   onDeviceRestored,
 }: DeviceOfflineModalProps) {
-  const [checkState, setCheckState] = useState<'idle' | 'checking' | 'success' | 'failed'>('idle');
+  const [checkState, setCheckState] = useState<'idle' | 'checking' | 'success' | 'failed'>(
+    isOpen && isOnline ? 'success' : 'idle'
+  );
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // true jika "alat kembali normal" sudah ditangani untuk pop-up yang sedang terbuka
+  // (cegah onDeviceRestored terpanggil dua kali)
+  const restoredHandledRef = useRef(false);
 
   // Bersihkan timeout saat modal di-unmount atau ditutup
   useEffect(() => {
@@ -34,28 +39,31 @@ export function DeviceOfflineModal({
     };
   }, []);
 
-  // Reset state saat modal dibuka
-  useEffect(() => {
-    if (isOpen) {
-      if (isOnline) {
-        setCheckState('success');
-      } else {
-        setCheckState('idle');
-      }
-    }
-  }, [isOpen, isOnline]);
+  // Atur status saat modal dibuka / status online berubah.
+  // Disesuaikan saat render (pola resmi React), bukan setState di useEffect.
+  const openSignature = `${isOpen}|${isOnline}`;
+  const [lastOpenSignature, setLastOpenSignature] = useState(openSignature);
+  if (lastOpenSignature !== openSignature) {
+    setLastOpenSignature(openSignature);
+    if (isOpen) setCheckState(isOnline ? 'success' : 'idle');
+  }
 
-  // Jika isOnline mendadak menjadi true saat modal sedang terbuka (misal dari polling background)
+  // Jika alat online saat modal terbuka (misal dari polling background):
+  // kabari halaman lalu tutup otomatis. Hanya efek samping, tanpa setState.
   useEffect(() => {
-    if (isOpen && isOnline && checkState !== 'success') {
-      setCheckState('success');
+    if (!isOpen) {
+      restoredHandledRef.current = false;
+      return;
+    }
+    if (isOnline && !restoredHandledRef.current) {
+      restoredHandledRef.current = true;
       onDeviceRestored?.();
       if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = setTimeout(() => {
         onClose();
       }, 1200);
     }
-  }, [isOpen, isOnline, checkState, onClose, onDeviceRestored]);
+  }, [isOpen, isOnline, onClose, onDeviceRestored]);
 
   if (!isOpen) return null;
 
@@ -74,6 +82,7 @@ export function DeviceOfflineModal({
       // Bila callback mengembalikan boolean true atau isOnline prop sudah bernilai true
       if (result === true || isOnline) {
         setCheckState('success');
+        restoredHandledRef.current = true;
         onDeviceRestored?.();
         if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
         closeTimeoutRef.current = setTimeout(() => {

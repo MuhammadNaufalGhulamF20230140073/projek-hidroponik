@@ -57,6 +57,8 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 | Status | Permintaan | Commit |
 |--------|------------|--------|
 | [x] | Nama mitra di kiri atas (dan sidebar, footer, judul tab) jadi "Bagasi Hidroponik" | CP-15 |
+| [x] | 3 error lint `react-hooks/set-state-in-effect` (DeviceOfflineModal, PumpControlPanel) — lint `src` kini 0 error | CP-23 |
+| [ ] | README usang (path firmware, `/api/init-db` kini POST khusus admin, env var baru, `npm test`) — sengaja belum dikerjakan | |
 
 ---
 

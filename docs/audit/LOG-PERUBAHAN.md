@@ -23,6 +23,18 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-23 · Tanpa setState langsung di useEffect (3 error lint react-hooks)  —  18 Des 2026
+- Temuan     : — (permintaan tambahan user, di luar 17 temuan audit)
+- Izin dari  : user, "lanjut perbaiki 3 error tsb" → "Ya, kerjakan" → "Ya, commit lokal"
+- File diubah: `src/components/control/PumpControlPanel.tsx`, `src/components/control/DeviceOfflineModal.tsx`
+- Apa yang berubah: Penyelarasan state dengan props dipindah dari `setState` di `useEffect` ke pola resmi React "sesuaikan saat render" (tanpa render ganda). PumpControlPanel: isian disalin ulang dari server saat nilai tersimpan / status "sedang diedit" berubah. DeviceOfflineModal: status pop-up diatur saat dibuka / status online berubah; efek samping (kabari halaman + tutup otomatis) tetap di `useEffect` tanpa setState, dengan penanda agar "alat normal" tidak terkirim dua kali.
+- Cara dicek : `tsc` bersih; lint `src` 0 error (sebelumnya 3); `npm test` 16 lulus. Di browser (dev server lokal, data sensor palsu + login admin uji dari `.env.local`): pop-up offline "siap cek" → klik cek saat offline "Alat Masih Belum Terhubung" → alat online: "berhasil", notifikasi "alat normal" 1 kali lalu hilang ±4,5 detik. Isian: server 560→600 saat tidak diedit → isian ikut; saat Max diketik 900 dan server diubah 620/850 → isian tetap 600/900; BATAL → kembali 620/850.
+- Setelah uji: pengaturan server lokal dikembalikan ke 560/840, sesi admin keluar, data palsu dihentikan (±60 log palsu 700 PPM tetap di memori dev server sampai dimatikan).
+- Commit     : commit "fix(ui): CP-23 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-22 · Tipe aman menggantikan `any`  —  18 Des 2026
 - Temuan     : #17
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"

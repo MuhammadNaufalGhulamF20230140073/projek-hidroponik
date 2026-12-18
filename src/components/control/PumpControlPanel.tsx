@@ -140,7 +140,20 @@ export function PumpControlPanel({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  useEffect(() => {
+  // Selama tidak sedang diedit, isian mengikuti nilai tersimpan di server.
+  // Disesuaikan saat render (pola resmi React), bukan setState di useEffect yang membuat
+  // render ganda: disalin ulang saat nilai tersimpan atau status "sedang diedit" berubah.
+  const syncSignature = [
+    isDirty,
+    control.target_ppm_min,
+    control.target_ppm_max,
+    control.cooldown_minutes,
+    control.cooldown_enabled,
+    control.cooldown_max_cycles,
+  ].join('|');
+  const [lastSyncSignature, setLastSyncSignature] = useState(syncSignature);
+  if (lastSyncSignature !== syncSignature) {
+    setLastSyncSignature(syncSignature);
     if (!isDirty) {
       if (control.target_ppm_min !== undefined) setPpmMin(String(control.target_ppm_min));
       if (control.target_ppm_max !== undefined) setPpmMax(String(control.target_ppm_max));
@@ -148,7 +161,7 @@ export function PumpControlPanel({
       if (control.cooldown_enabled !== undefined) setCooldownEnabled(control.cooldown_enabled !== false);
       if (control.cooldown_max_cycles !== undefined) setCooldownMaxCycles(String(control.cooldown_max_cycles));
     }
-  }, [control.target_ppm_min, control.target_ppm_max, control.cooldown_minutes, control.cooldown_enabled, control.cooldown_max_cycles, isDirty]);
+  }
 
   const showNotification = (msg: string) => {
     setSuccessMsg(msg);
