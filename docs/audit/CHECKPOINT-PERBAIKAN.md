@@ -73,6 +73,21 @@ Catatan kecil (belum dijadikan temuan): `lang="en"` padahal konten bahasa Indone
 
 ---
 
+## 🔁 Audit ulang ke-2 — 18 Des 2026 (setelah CP-34, sebelum uji alat lokal)
+
+Hasil pengecekan: `tsc` 0 error, `npm run lint` 0 error (6 peringatan), `npm test` 16/16, `next build` lolos, `npm audit --omit=dev` 0 celah. Simulasi alat ke server uji lokal (port 3107, mockDB): login admin → manual ON → pindah Auto → dosing mulai/selesai → cooldown 60 menit; semuanya benar dan mockDB terbagi antar-route.
+
+| # | Status | Bagian | Temuan | Lokasi | Commit |
+|---|--------|--------|--------|--------|--------|
+| R11 | [ ] | FW | 🔴 Sensor TDS terlepas / belum dicelup (0 V) terbaca ±68,5 PPM (< batas min) → mode Auto langsung dosing 5 menit | `esp32_hidroponik.ino:185-197, 514` | |
+| R12 | [ ] | FW+BE | 🔴 ESP32 menyala ulang di tengah cooldown → bisa mulai dosing sebelum balasan server pertama; saat dosing firmware tidak cek cooldown dan server tidak mengunci selama pompa menyala → cooldown terlewati | `esp32_hidroponik.ino:483-503`, `src/lib/cooldown.ts` | |
+| R13 | [ ] | FW | 🟡 Firmware tidak bisa ke web lokal: URL tertanam ke Vercel + HTTPS (`WiFiClientSecure`); `DEVICE_API_KEY` di `secrets.h` beda dengan `.env.local` → server lokal menjawab 401 | `esp32_hidroponik.ino:35, 208-212`, `secrets.h`, `.env.local` | |
+| R14 | [ ] | — | 🟡 Vercel production masih kode `main` (35 commit di belakang `rafa/dev`) → uji firmware baru ke Vercel = menguji server lama | `main` vs `rafa/dev` | |
+
+Catatan kecil (belum dijadikan temuan): saat server lokal baru menyala, dashboard ±15 detik menampilkan "ALAT TERHUBUNG" dengan data contoh 630,5 (seed mockDB); data lokal hilang saat server mati / file diubah (`next dev`); pindah Auto → Manual saat dosing membuat siklus itu tidak terhitung; firmware mengirim `teganganRaw` berisi nilai rata-rata sedangkan `ppmRaw` dari satu bacaan; `npm audit` lengkap: 8 celah di paket pengembangan `@typescript-eslint` (tidak ikut ke server).
+
+---
+
 ## ➕ Permintaan tambahan (di luar audit)
 
 | Status | Permintaan | Commit |

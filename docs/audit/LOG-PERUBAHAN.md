@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-35 · Pencatatan audit ulang ke-2 (R11–R14)  —  18 Des 2026
+- Temuan     : R11–R14 (bagian "🔁 Audit ulang ke-2" di CHECKPOINT-PERBAIKAN.md)
+- Izin dari  : user, "Ya, catat dulu"
+- File diubah: `docs/audit/CHECKPOINT-PERBAIKAN.md`, `docs/audit/LOG-PERUBAHAN.md`
+- Apa yang berubah: Audit ulang read-only sebelum uji alat lokal (4 temuan, 2 penting di firmware). Tidak ada kode aplikasi yang diubah.
+- Cara dicek : `tsc` 0 error; `npm run lint` 0 error (6 peringatan); `npm test` 16/16; `next build` lolos; `npm audit --omit=dev` 0 celah. Simulasi ESP32 (curl) ke server uji lokal port 3107: alur manual/auto/cooldown benar; kunci dari `secrets.h` ditolak 401.
+- Commit     : commit "docs(audit): CP-35 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-34 · ESLint mengabaikan folder .preview-v2  —  18 Des 2026
 - Temuan     : R10 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R10" → "Ya, commit lokal"
