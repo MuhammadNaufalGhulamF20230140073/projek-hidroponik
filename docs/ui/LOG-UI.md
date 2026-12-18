@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-05 · Drawer jadi menu sekunder (B) — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/layout/NavPanel.tsx` (baru), `src/components/Sidebar.tsx`, `src/app/page.tsx`
+- Apa yang berubah: Drawer (tombol ☰, HP & tablet) dirombak jadi panel putih rapi: merek, menu halaman, status alat (ketuk = panduan offline / coba ulang server), jeda + jumlah nyala, akun Pelihat/Admin dengan tombol Masuk/Keluar, dan Perbarui data. Fokus awal ke tombol tutup, Escape menutup, scroll belakang dikunci. Disembunyikan di desktop.
+- Cara dicek : lint 0 error, tsc lolos; 375px: drawer terbuka penuh, status offline tampil
+- Status push: belum
+
 ### UI-04 · Bilah bawah HP (A) — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/layout/BottomNav.tsx` (baru), `src/app/page.tsx`

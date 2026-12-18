@@ -669,6 +669,13 @@ export default function DashboardPage() {
     }
   };
 
+  // Dipakai bersama oleh header, drawer, dan sidebar desktop
+  const handleStatusClick = () => {
+    if (serverProblem) syncAllData(true);
+    else if (!telemetry.isOnline) setShowOfflineModal(true);
+  };
+  const handleAdminClick = () => (isAdmin ? handleLogout() : setShowLoginModal(true));
+
   const rawDelta = (telemetry.ppmStabil - telemetry.ppmRaw).toFixed(1);
   // Tampilkan "—" untuk angka sensor sebelum data asli pertama datang (audit #11)
   const showValue = (text: string) => (telemetry.hasData ? text : '—');
@@ -743,7 +750,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Pop-up Menu Navigasi (Muncul saat tombol MENU diklik, tidak memenuhi layar) */}
+      {/* Drawer menu HP & tablet (dibuka dari tombol ☰ di header) */}
       <Sidebar
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -751,6 +758,14 @@ export default function DashboardPage() {
         setActiveTab={handleSelectTab}
         isOnline={telemetry.isOnline}
         serverProblem={serverProblem}
+        cooldown={cooldown}
+        manualWarning={isManualMode}
+        adminAuthConfigured={adminAuthConfigured}
+        isAdmin={isAdmin}
+        onAdminClick={handleAdminClick}
+        onStatusClick={handleStatusClick}
+        onRefresh={() => syncAllData(true)}
+        isRefreshing={isRefreshing}
       />
 
       <main className="flex-1 flex flex-col min-w-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
@@ -763,11 +778,8 @@ export default function DashboardPage() {
           isAdmin={isAdmin}
           isRefreshing={isRefreshing}
           onOpenMenu={() => setMobileMenuOpen(true)}
-          onStatusClick={() => {
-            if (serverProblem) syncAllData(true);
-            else if (!telemetry.isOnline) setShowOfflineModal(true);
-          }}
-          onAdminClick={() => (isAdmin ? handleLogout() : setShowLoginModal(true))}
+          onStatusClick={handleStatusClick}
+          onAdminClick={handleAdminClick}
           onRefresh={() => syncAllData(true)}
         />
 
