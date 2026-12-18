@@ -23,6 +23,19 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-12 · Pembersihan otomatis log sensor lebih dari 30 hari  —  18 Des 2026
+- Temuan     : #9
+- Izin dari  : user, "Lanjut ke #9" → pilih "Simpan 30 hari" → "Ya, commit lokal"
+- File diubah: `src/lib/db/queries.ts`
+- Apa yang berubah: Fungsi baru `cleanupOldSensorLogs` dipanggil setiap data ESP32 disimpan. Log `sensor_logs` yang lebih tua dari 30 hari dihapus permanen, maksimal 5.000 baris sekali jalan, paling sering 1× per jam per instance server. Jika batch penuh (masih ada tumpukan lama), pembersihan lanjut di kiriman berikutnya. Jika pembersihan gagal, data sensor tetap tersimpan (hanya peringatan di log server). Mode simulasi tidak berubah.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelumnya (11 error lama, 0 baru). Kode asli dijalankan dengan driver database palsu: batch penuh → lanjut di kiriman berikutnya; tumpukan habis → menunggu 1 jam; DB error → data tetap tersimpan.
+- Batasan  : Query DELETE belum dijalankan di Postgres/Neon asli. Setelah deploy, cek log Vercel untuk pesan "Pembersihan sensor_logs".
+- ⚠️ Perhatian: setelah deploy, log lebih tua dari 30 hari di database asli terhapus permanen. Ekspor dulu dari Neon jika masih dibutuhkan. Batas simpan diatur di konstanta `SENSOR_LOG_RETENTION_DAYS`.
+- Commit     : commit "feat(db): CP-12 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-11 · Pindah Manual → Auto tidak lagi dihitung 1 siklus  —  18 Des 2026
 - Temuan     : #8
 - Izin dari  : user, "Ya, kerjakan" lalu "Ya, commit lokal"

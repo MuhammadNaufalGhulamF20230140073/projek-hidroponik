@@ -155,7 +155,49 @@ export async function insertSensorLog(data: {
     [data.adc_raw, data.tegangan, data.ppm_raw, data.ppm_stabil, data.status_pompa]
   );
 
+  await cleanupOldSensorLogs();
+
   return rows[0];
+}
+
+/**
+ * Pembersihan otomatis log sensor lama (perbaikan audit #9).
+ * ESP32 menulis ±21.600 baris/hari, padahal aplikasi hanya membaca ≤100 baris terakhir.
+ * Log yang lebih tua dari SENSOR_LOG_RETENTION_DAYS dihapus permanen, dicicil per batch
+ * agar kiriman sensor tidak melambat. Gagal membersihkan tidak menggagalkan penyimpanan data.
+ */
+export const SENSOR_LOG_RETENTION_DAYS = 30;
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // paling sering 1x per jam (per instance server)
+const CLEANUP_BATCH_SIZE = 5000;
+let lastCleanupAt = 0;
+
+export async function cleanupOldSensorLogs(now = Date.now()): Promise<number> {
+  if (!isDbConfigured()) return 0; // mode simulasi sudah dibatasi 100 baris
+  if (now - lastCleanupAt < CLEANUP_INTERVAL_MS) return 0;
+  lastCleanupAt = now;
+
+  try {
+    const rows = await executeQuery<{ deleted: number }>(
+      `WITH old AS (
+         SELECT id FROM sensor_logs
+         WHERE created_at < NOW() - make_interval(days => $1::int)
+         ORDER BY created_at
+         LIMIT $2
+       ), removed AS (
+         DELETE FROM sensor_logs WHERE id IN (SELECT id FROM old) RETURNING 1
+       )
+       SELECT COUNT(*)::int AS deleted FROM removed`,
+      [SENSOR_LOG_RETENTION_DAYS, CLEANUP_BATCH_SIZE]
+    );
+    const deleted = Number(rows[0]?.deleted ?? 0);
+    // Batch penuh = masih ada tumpukan lama: lanjutkan di kiriman sensor berikutnya
+    if (deleted >= CLEANUP_BATCH_SIZE) lastCleanupAt = 0;
+    if (deleted > 0) console.info(`Pembersihan sensor_logs: ${deleted} baris > ${SENSOR_LOG_RETENTION_DAYS} hari dihapus`);
+    return deleted;
+  } catch (error: unknown) {
+    console.warn('Pembersihan sensor_logs gagal (data sensor tetap tersimpan):', error instanceof Error ? error.message : error);
+    return 0;
+  }
 }
 
 /**

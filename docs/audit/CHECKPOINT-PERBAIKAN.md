@@ -34,7 +34,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 |---|--------|--------|--------|--------|--------|
 | 7 | [x] | BE | Klik OFF/simpan bisa tertimpa karena semua kolom ditulis ulang | `src/lib/db/queries.ts:316-342` | CP-10 (belum dicoba di DB asli) |
 | 8 | [x] | BE | Pindah Manual → Auto dihitung 1 siklus dan bisa mengunci cooldown | `src/app/api/sensor/route.ts:136-138` | CP-11 (belum dicoba di alat asli) |
-| 9 | [ ] | BE | Tabel `sensor_logs` terus membesar (~21.600 baris/hari) | `src/lib/db/queries.ts` | |
+| 9 | [x] | BE | Tabel `sensor_logs` terus membesar (~21.600 baris/hari) | `src/lib/db/queries.ts` | CP-12 (simpan 30 hari; ekspor data lama sebelum deploy jika perlu; SQL belum dicoba di DB asli) |
 | 10 | [ ] | BE | Koneksi DB bocor (`new Pool()` di setiap query) | `src/lib/db/queries.ts:23` | |
 | 11 | [ ] | FE | Dashboard menampilkan angka palsu (630,5 PPM, log "18 Nov") | `src/app/page.tsx:152-182, 410-426` | |
 | 12 | [ ] | FE | Polling boros: 3 request tiap 2–3,5 detik dan tetap jalan saat tab tidak dilihat | `src/app/page.tsx:189-193, 300-307` | |
