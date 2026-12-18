@@ -31,6 +31,8 @@ interface CooldownInfo {
 interface PumpControlPanelProps {
   control: SystemControl;
   actualPumpActive: boolean;
+  /** true jika pengaman ESP32 mematikan pompa manual (web masih menyimpan ON) */
+  pumpStoppedByDevice?: boolean;
   cooldownInfo?: CooldownInfo;
   isOnline?: boolean;
   onTriggerOfflineModal?: () => void;
@@ -52,6 +54,7 @@ interface PumpControlPanelProps {
 export function PumpControlPanel({
   control,
   actualPumpActive,
+  pumpStoppedByDevice = false,
   cooldownInfo,
   isOnline = true,
   onTriggerOfflineModal,
@@ -104,10 +107,11 @@ export function PumpControlPanel({
   };
 
   const isManual = control.pump_mode === 'manual';
-  const isSwitchActive = isManual ? Boolean(control.pump_state) : actualPumpActive;
+  const isSwitchActive = isManual ? Boolean(control.pump_state) && !pumpStoppedByDevice : actualPumpActive;
 
   const handleToggleMode = async (newMode: 'auto' | 'manual') => {
-    if (!isOnline) {
+    // Saat offline hanya boleh kembali ke Otomatis (pompa ikut dimatikan), bukan masuk Manual
+    if (!isOnline && newMode !== 'auto') {
       onTriggerOfflineModal?.();
       return;
     }
@@ -126,7 +130,8 @@ export function PumpControlPanel({
   };
 
   const handleTogglePumpState = async (newState: boolean) => {
-    if (!isOnline) {
+    // Saat offline hanya boleh MEMATIKAN pompa (perintah disimpan & dijalankan saat alat online)
+    if (!isOnline && newState) {
       onTriggerOfflineModal?.();
       return;
     }
@@ -134,6 +139,27 @@ export function PumpControlPanel({
     try {
       await onUpdateControl({ mode: 'manual', state: newState });
       showNotification(`SAKLAR: POMPA ${newState ? 'DINYALAKAN (ON)' : 'DIMATIKAN (OFF)'}`);
+    } finally {
+      setPendingPumpState(null);
+    }
+  };
+
+  // Pompa dimatikan pengaman alat: kirim OFF dulu agar kunci pengaman ESP32 terlepas,
+  // tunggu ESP32 membacanya (alat lapor tiap ~2 detik), lalu kirim ON lagi.
+  const JEDA_NYALAKAN_LAGI_MS = 6000;
+  const handleRestartPump = async () => {
+    if (!isOnline) {
+      onTriggerOfflineModal?.();
+      return;
+    }
+    setPendingPumpState(true);
+    try {
+      await onUpdateControl({ mode: 'manual', state: false });
+      await new Promise((resolve) => setTimeout(resolve, JEDA_NYALAKAN_LAGI_MS));
+      await onUpdateControl({ mode: 'manual', state: true });
+      showNotification('SAKLAR: POMPA DINYALAKAN LAGI (MAKS 10 MENIT)');
+    } catch (err) {
+      alert(`Gagal menyalakan pompa lagi: ${err instanceof Error ? err.message : 'Terjadi kesalahan'}`);
     } finally {
       setPendingPumpState(null);
     }
@@ -279,10 +305,11 @@ export function PumpControlPanel({
             <div>
               <span className="text-xs font-black uppercase font-mono tracking-wide text-rose-950 flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-rose-600" />
-                SEMUA FITUR KONTROL TERKUNCI (ALAT OFFLINE)
+                FITUR KONTROL TERKUNCI (ALAT OFFLINE)
               </span>
               <p className="text-[11px] font-semibold text-rose-800 mt-0.5 leading-snug">
-                ESP32 tidak terhubung. Saklar pompa, mode operasi, dan pengaturan dikunci otomatis demi keamanan.
+                ESP32 tidak terhubung. Menyalakan pompa, mode manual, dan pengaturan dikunci demi keamanan.
+                Mematikan pompa dan kembali ke Otomatis tetap bisa, perintahnya dijalankan saat alat tersambung lagi.
               </p>
             </div>
           </div>
@@ -315,10 +342,9 @@ export function PumpControlPanel({
           <button
             type="button"
             onClick={() => handleToggleMode('auto')}
-            disabled={pendingMode !== null || pendingPumpState !== null || !isOnline}
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold rounded-lg transition-all duration-200 ${
-              !isOnline ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-            } ${
+            disabled={pendingMode !== null || pendingPumpState !== null}
+            title={!isOnline ? 'Alat offline: pindah ke Otomatis tetap bisa (pompa ikut dimatikan)' : undefined}
+            className={`flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer ${
               control.pump_mode === 'auto'
                 ? 'bg-emerald-700 text-white shadow-xs font-extrabold'
                 : 'text-zinc-700 hover:text-zinc-950 hover:bg-white/60'
@@ -386,30 +412,66 @@ export function PumpControlPanel({
               <span className="font-bold text-zinc-800">
                 STATUS POMPA:{' '}
                 <strong className={
-                  pendingPumpState !== null 
-                    ? 'text-amber-700' 
+                  pendingPumpState !== null || pumpStoppedByDevice
+                    ? 'text-amber-700'
                     : isSwitchActive 
                       ? 'text-emerald-700' 
                       : 'text-zinc-600'
                 }>
                   {pendingPumpState !== null
                     ? (pendingPumpState ? 'PROSES MENYALAKAN...' : 'PROSES MEMATIKAN...')
-                    : isSwitchActive 
-                      ? 'MENYALA (ON)' 
-                      : 'MATI (OFF)'}
+                    : pumpStoppedByDevice
+                      ? 'DIMATIKAN ALAT (PENGAMAN)'
+                      : isSwitchActive
+                        ? 'MENYALA (ON)'
+                        : 'MATI (OFF)'}
                 </strong>
               </span>
             </div>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-              pendingPumpState !== null
+              pendingPumpState !== null || pumpStoppedByDevice
                 ? 'text-amber-900 bg-amber-50 border-amber-300'
                 : 'text-emerald-800 bg-emerald-50 border-emerald-300'
             }`}>
-              {pendingPumpState !== null ? 'Mengirim...' : 'Tersinkron'}
+              {pendingPumpState !== null ? 'Mengirim...' : pumpStoppedByDevice ? 'Pengaman aktif' : 'Tersinkron'}
             </span>
           </div>
 
-          {/* Tombol Saklar Utama */}
+          {/* Pompa dimatikan pengaman ESP32 (batas 10 menit / koneksi putus / alat baru menyala) */}
+          {pumpStoppedByDevice && pendingPumpState === null && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 space-y-2.5">
+              <div className="flex items-start gap-2 text-xs text-amber-950">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 mt-0.5" />
+                <p className="font-medium">
+                  Pompa dimatikan otomatis oleh alat demi keamanan (menyala lebih dari 10 menit,
+                  koneksi sempat putus, atau alat baru menyala). Tekan <strong>Nyalakan Lagi</strong> bila
+                  pompa masih diperlukan.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={pendingMode !== null || isSavingConfig || !isOnline}
+                  onClick={handleRestartPump}
+                  className="flex items-center justify-center gap-2 py-3 px-4 text-xs font-extrabold rounded-xl border border-emerald-700 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Power className="h-4 w-4" />
+                  NYALAKAN LAGI (10 MENIT)
+                </button>
+                <button
+                  type="button"
+                  disabled={pendingMode !== null || isSavingConfig}
+                  onClick={() => handleTogglePumpState(false)}
+                  className="flex items-center justify-center gap-2 py-3 px-4 text-xs font-extrabold rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 shadow-xs cursor-pointer active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  MATIKAN SAJA
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tombol Saklar Utama (disembunyikan saat kotak "dimatikan alat" tampil) */}
+          {(!pumpStoppedByDevice || pendingPumpState !== null) && (
           <div>
             {pendingPumpState !== null ? (
               <button
@@ -427,11 +489,9 @@ export function PumpControlPanel({
             ) : isSwitchActive ? (
               <button
                 type="button"
-                disabled={pendingMode !== null || isSavingConfig || !isOnline}
+                disabled={pendingMode !== null || isSavingConfig}
                 onClick={() => handleTogglePumpState(false)}
-                className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-rose-700 bg-rose-600 hover:bg-rose-700 text-white shadow-xs ring-2 ring-rose-500/25 transition-all duration-200 ${
-                  !isOnline ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.98]'
-                }`}
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 text-xs sm:text-sm font-extrabold rounded-xl border border-rose-700 bg-rose-600 hover:bg-rose-700 text-white shadow-xs ring-2 ring-rose-500/25 transition-all duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <Power className="h-4 w-4" />
                 MATIKAN POMPA (OFF)
@@ -452,11 +512,14 @@ export function PumpControlPanel({
             <p className="text-[11px] font-medium text-zinc-500 text-center mt-2">
               {pendingPumpState !== null
                 ? 'Sedang mengirim sinyal ke modul ESP32...'
-                : isSwitchActive 
-                  ? '● Pompa sedang aktif — Tekan tombol merah untuk mematikan' 
-                  : '○ Pompa dalam kondisi mati — Tekan tombol hijau untuk menyalakan'}
+                : !isOnline && isSwitchActive
+                  ? '● Alat offline — perintah MATI tetap disimpan dan dijalankan saat alat tersambung lagi'
+                  : isSwitchActive
+                    ? '● Pompa sedang aktif — Tekan tombol merah untuk mematikan (mati otomatis setelah 10 menit)'
+                    : '○ Pompa dalam kondisi mati — Tekan tombol hijau untuk menyalakan'}
             </p>
           </div>
+          )}
         </div>
       ) : (
         /* =========================================================================

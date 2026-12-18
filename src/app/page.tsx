@@ -149,6 +149,10 @@ export default function DashboardPage() {
   // Mencegah race-condition polling background menimpa state transisi user (anti-kedut)
   const lastControlUpdateRef = useRef<number>(0);
 
+  // true jika web menyimpan pompa ON (mode manual) tetapi alat melaporkan pompa MATI:
+  // artinya pengaman ESP32 mematikan pompa (batas 10 menit / koneksi putus / alat baru menyala)
+  const [pumpStoppedByDevice, setPumpStoppedByDevice] = useState(false);
+
   const [telemetry, setTelemetry] = useState({
     ppmStabil: 630.5,
     ppmRaw: 635.0,
@@ -262,6 +266,26 @@ export default function DashboardPage() {
       if (historyData?.success && Array.isArray(historyData.data)) {
         setLogs((prevLogs) => normalizeLogs(historyData.data, prevLogs));
       }
+
+      // Deteksi pompa manual yang dimatikan pengaman alat.
+      // /api/history berisi status pompa ASLI dari alat (urutan terbaru dulu), sedangkan
+      // /api/sensor di mode manual menampilkan status saklar web.
+      const serverControl = sensorData?.success ? sensorData.control : null;
+      const realLogs: Array<Record<string, unknown>> =
+        historyData?.success && Array.isArray(historyData.data) ? historyData.data : [];
+      const twoLatestOff =
+        realLogs.length >= 2 &&
+        realLogs[0]?.status_pompa === false &&
+        realLogs[1]?.status_pompa === false;
+      setPumpStoppedByDevice(
+        Boolean(
+          deviceOnline &&
+            serverControl?.pump_mode === 'manual' &&
+            serverControl?.pump_state === true &&
+            twoLatestOff &&
+            Date.now() - lastControlUpdateRef.current > 8000
+        )
+      );
     } catch {
       setTelemetry((prev) => ({
         ...prev,
@@ -363,8 +387,12 @@ export default function DashboardPage() {
     cooldown_max_cycles?: number;
     reset_cooldown?: boolean;
   }) => {
-    // Kunci semua aksi kontrol jika alat fisik offline
-    if (!telemetry.isOnline) {
+    // Kunci aksi kontrol jika alat fisik offline, KECUALI aksi pengaman (mematikan pompa /
+    // kembali ke otomatis). Perintah MATI tetap disimpan agar dijalankan saat alat tersambung lagi.
+    const isSafetyOffAction =
+      params.state === false &&
+      Object.keys(params).every((key) => key === 'mode' || key === 'state');
+    if (!telemetry.isOnline && !isSafetyOffAction) {
       setShowOfflineModal(true);
       throw new Error('Alat fisik hidroponik tidak terhubung (offline). Tolong periksa alat fisik.');
     }
@@ -436,7 +464,9 @@ export default function DashboardPage() {
   };
 
   const isManualMode = controlState.pump_mode === 'manual';
-  const isPumpActive = isManualMode ? Boolean(controlState.pump_state) : telemetry.actualPumpActive;
+  const isPumpActive = isManualMode
+    ? Boolean(controlState.pump_state) && !pumpStoppedByDevice
+    : telemetry.actualPumpActive;
 
   // Pencegahan jika user menutup/reload tab browser saat pompa manual sedang aktif ON atau ada editan belum disimpan
   useEffect(() => {
@@ -827,11 +857,11 @@ export default function DashboardPage() {
                       </div>
 
                       <span className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-bold border transition-colors duration-300 ${
-                        (controlState.pump_mode === 'manual' ? Boolean(controlState.pump_state) : telemetry.actualPumpActive)
+                        isPumpActive
                           ? 'bg-emerald-100 text-emerald-950 border-emerald-400'
                           : 'bg-zinc-100 text-zinc-800 border-zinc-300'
                       }`}>
-                        {(controlState.pump_mode === 'manual' ? Boolean(controlState.pump_state) : telemetry.actualPumpActive)
+                        {isPumpActive
                           ? 'POMPA MENYALA'
                           : 'POMPA STANDBY'}
                       </span>
@@ -918,6 +948,7 @@ export default function DashboardPage() {
               <PumpControlPanel
                 control={controlState}
                 actualPumpActive={telemetry.actualPumpActive}
+                pumpStoppedByDevice={pumpStoppedByDevice}
                 cooldownInfo={cooldown}
                 isOnline={telemetry.isOnline}
                 onTriggerOfflineModal={() => setShowOfflineModal(true)}

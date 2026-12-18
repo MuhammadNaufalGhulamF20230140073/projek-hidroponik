@@ -23,6 +23,28 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-03 · Web: tanda "dimatikan alat" + tombol aman saat offline  —  18 Des 2026
+- Temuan     : #4 (bagian frontend)
+- Izin dari  : user, "Ya, kerjakan" (batas 10 menit: "mungkin buat 10 menit")
+- File diubah: `src/app/page.tsx`, `src/components/control/PumpControlPanel.tsx`
+- Apa yang berubah:
+  - Web membandingkan saklar web (ON) dengan status asli dari riwayat alat. Jika 2 laporan terakhir alat = MATI, panel menampilkan "DIMATIKAN ALAT (PENGAMAN)" dengan tombol **Nyalakan Lagi (10 menit)** (kirim OFF, tunggu 6 detik, kirim ON) dan **Matikan Saja**. Kartu dashboard ikut menampilkan pompa standby.
+  - Saat alat offline: tombol **Matikan Pompa** dan **Otomatis (Sensor)** tetap bisa dipakai; menyalakan pompa, masuk mode manual, dan simpan pengaturan tetap terkunci. Teks banner offline disesuaikan.
+- Cara dicek : `tsc` bersih; lint sama dengan sebelum perubahan (15 masalah lama, 0 baru). Diuji di browser (mode simulasi + ESP32 palsu ke localhost): tanda muncul, "Nyalakan Lagi" mengirim OFF→ON, tombol Matikan & Otomatis jalan saat offline.
+- Commit     : commit "feat(ui): CP-03 ..." (lokal)
+- Status push: belum
+
+### CP-02 · Firmware: pengaman pompa mode manual  —  18 Des 2026
+- Temuan     : #4 (bagian firmware)
+- Izin dari  : user, "Ya, kerjakan"
+- File diubah: `arduino/esp32_hidroponik/esp32_hidroponik.ino`
+- Apa yang berubah: Di mode manual, pompa mati sendiri setelah 10 menit menyala, atau setelah 30 detik tanpa balasan HTTP 200 dari server. Setelah itu, dan sejak ESP32 baru menyala, perintah ON lama diabaikan sampai web mengirim OFF lalu ON. Mode otomatis tidak berubah.
+- Cara dicek : **Belum di-compile** (arduino-cli tidak ada). User perlu Verify di Arduino IDE dan uji di alat: (1) ON manual → mati sendiri setelah 10 menit; (2) cabut WiFi saat ON → mati dalam ±30 detik; (3) restart ESP32 saat web ON → pompa tetap mati.
+- Commit     : commit "feat(firmware): CP-02 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-01 · Pindahkan password WiFi ke secrets.h  —  18 Des 2026
 - Temuan     : #1 di CHECKPOINT-PERBAIKAN.md
 - Izin dari  : user, "Ya, kerjakan"
