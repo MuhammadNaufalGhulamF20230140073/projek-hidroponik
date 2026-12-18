@@ -60,7 +60,7 @@ Hasil pengecekan: `tsc`, `next build`, `npm test` (16/16) lolos; `npm audit --om
 |---|--------|--------|--------|--------|--------|
 | R1 | [x] | FW | 🔴 Balasan server error (401/429/500) dibaca sebagai "web OFF" → kunci pengaman manual terbuka, pompa bisa menyala lagi sendiri setelah dimatikan pengaman 10 menit | `esp32_hidroponik.ino:246-357` | CP-25 (firmware perlu Verify & upload, uji di alat) |
 | R2 | [x] | FW | 🔴 Tanda "dosing mulai/selesai" dihapus sebelum kiriman pasti sukses → siklus tidak terhitung, pompa bisa langsung dosing lagi | `esp32_hidroponik.ino:231-232` | CP-26 (firmware perlu Verify & upload, uji di alat) |
-| R3 | [ ] | BE | 🟡 Tanpa header anti-clickjacking (`X-Frame-Options` / CSP `frame-ancestors`); `X-Powered-By` terkirim | `next.config.ts` | |
+| R3 | [x] | BE | 🟡 Tanpa header anti-clickjacking (`X-Frame-Options` / CSP `frame-ancestors`); `X-Powered-By` terkirim | `next.config.ts` | CP-27 (dicek lewat hasil build, belum di server berjalan) |
 | R4 | [ ] | BE | 🟡 Error baca database disembunyikan → web menampilkan "alat offline" & riwayat kosong | `src/lib/db/queries.ts:236, 259` | |
 | R5 | [ ] | BE | 🟡 Fallback `@vercel/postgres` → Neon Pool bisa menyimpan data dobel | `src/lib/db/queries.ts:18-25` | |
 | R6 | [ ] | BE | 🟡 Satu laporan sensor memicu ±8 query (tiap update membaca ulang pengaturan) | `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts` | |

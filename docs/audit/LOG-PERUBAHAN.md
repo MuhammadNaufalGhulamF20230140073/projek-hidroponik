@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-27 · Header anti-clickjacking dan tanpa X-Powered-By  —  18 Des 2026
+- Temuan     : R3 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R3" → "Ya, commit lokal"
+- File diubah: `next.config.ts`
+- Apa yang berubah: Semua halaman dan API mengirim `X-Frame-Options: DENY` dan `Content-Security-Policy: frame-ancestors 'none'`, sehingga web tidak bisa ditampilkan di `<iframe>` situs lain (admin tidak bisa ditipu menekan tombol pompa). Header `X-Powered-By: Next.js` dimatikan.
+- Cara dicek : `tsc` bersih; lint `next.config.ts` bersih; `next build` lolos, route tetap sama; `.next/routes-manifest.json` berisi aturan header untuk `/:path*` dan `poweredByHeader: false`. Belum dicek di server yang berjalan (port 3000 dipakai dev server sesi lain). Setelah deploy bisa dicek dengan `curl -I https://projek-hidroponik-capstone2.vercel.app/`.
+- Commit     : commit "fix(security): CP-27 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-26 · Firmware: tanda dosing dihapus setelah balasan 200  —  18 Des 2026
 - Temuan     : R2 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R2" → "Ya, commit lokal"
