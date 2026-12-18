@@ -5,6 +5,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { TabletTabs } from '@/components/layout/TabletTabs';
+import { DesktopSidebar } from '@/components/layout/DesktopSidebar';
 import { StatusBanner } from '@/components/dashboard/StatusBanner';
 import { SensorChart } from '@/components/dashboard/SensorChart';
 import { PumpControlPanel } from '@/components/control/PumpControlPanel';
@@ -767,6 +768,20 @@ export default function DashboardPage() {
         onStatusClick={handleStatusClick}
         onRefresh={() => syncAllData(true)}
         isRefreshing={isRefreshing}
+      />
+
+      {/* Sidebar tetap desktop (≥ 1024px) */}
+      <DesktopSidebar
+        activeTab={activeTab}
+        onSelect={handleSelectTab}
+        manualWarning={isManualMode}
+        isOnline={telemetry.isOnline}
+        serverProblem={serverProblem}
+        cooldown={cooldown}
+        onStatusClick={handleStatusClick}
+        adminAuthConfigured={adminAuthConfigured}
+        isAdmin={isAdmin}
+        onAdminClick={handleAdminClick}
       />
 
       <main className="flex-1 flex flex-col min-w-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">

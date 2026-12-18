@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-07 · Sidebar tetap desktop — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/layout/DesktopSidebar.tsx` (baru), `src/app/page.tsx`
+- Apa yang berubah: Di layar ≥ 1024px sidebar putih 264px menetap di kiri (setinggi layar, tidak ikut scroll): merek, menu halaman, status alat + jeda, akun admin. Tombol ☰ dan logo di header otomatis hilang di desktop.
+- Cara dicek : lint 0 error, tsc lolos; 1440px: sidebar tampil, drawer/bilah bawah/tab tablet tersembunyi
+- Status push: belum
+
 ### UI-06 · Tab segmented tablet (C) — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/layout/TabletTabs.tsx` (baru), `src/app/page.tsx`
