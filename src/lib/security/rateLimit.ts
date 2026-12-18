@@ -26,3 +26,7 @@ export function rateLimit(key: string, limit: number, windowMs: number): { allow
 
   return { allowed: true, retryAfterSeconds: 0 };
 }
+
+export function clearRateLimit(key: string): void {
+  buckets.delete(key);
+}

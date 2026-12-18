@@ -7,7 +7,7 @@ import {
   verifyAdminPassword,
 } from '@/lib/security/auth';
 import { assertSameOrigin, getClientIp, handleRouteError, jsonError, readJsonObject } from '@/lib/security/http';
-import { rateLimit } from '@/lib/security/rateLimit';
+import { clearRateLimit, rateLimit } from '@/lib/security/rateLimit';
 
 /**
  * POST /api/auth/login  { password }
@@ -23,7 +23,8 @@ export async function POST(req: Request) {
       return jsonError(503, authProblem);
     }
 
-    const limit = rateLimit(`login:${getClientIp(req)}`, 5, 15 * 60_000);
+    const limitKey = `login:${getClientIp(req)}`;
+    const limit = rateLimit(limitKey, 5, 15 * 60_000);
     if (!limit.allowed) {
       return jsonError(429, `Terlalu banyak percobaan login. Coba lagi dalam ${Math.ceil(limit.retryAfterSeconds / 60)} menit.`);
     }
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
     if (!password || !verifyAdminPassword(password)) {
       return jsonError(401, 'Password salah.');
     }
+
+    clearRateLimit(limitKey);
 
     const res = NextResponse.json({ success: true, message: 'Berhasil masuk.' });
     res.cookies.set(SESSION_COOKIE, createSessionToken(), sessionCookieOptions);
