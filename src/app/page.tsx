@@ -688,7 +688,6 @@ export default function DashboardPage() {
       {/* Pop-up Alert Perubahan Pengaturan Pompa Belum Disimpan */}
       <UnsavedChangesModal
         isOpen={showUnsavedAlert}
-        targetTabName={getTargetTabName(pendingTargetTab)}
         onSaveAndLeave={handleSaveUnsavedAndLeave}
         onDiscardAndLeave={handleDiscardUnsavedAndLeave}
         onCancel={handleCancelUnsavedAlert}

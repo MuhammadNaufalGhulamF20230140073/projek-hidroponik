@@ -5,7 +5,6 @@ import { AlertCircle, Save, X, Loader2 } from 'lucide-react';
 
 interface UnsavedChangesModalProps {
   isOpen: boolean;
-  targetTabName: string;
   onSaveAndLeave: () => Promise<void> | void;
   onDiscardAndLeave?: () => void;
   onCancel: () => void;
@@ -14,7 +13,6 @@ interface UnsavedChangesModalProps {
 
 export function UnsavedChangesModal({
   isOpen,
-  targetTabName,
   onSaveAndLeave,
   onCancel,
   isSaving = false,

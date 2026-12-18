@@ -66,7 +66,7 @@ Hasil pengecekan: `tsc`, `next build`, `npm test` (16/16) lolos; `npm audit --om
 | R6 | [x] | BE | 🟡 Satu laporan sensor memicu ±8 query (tiap update membaca ulang pengaturan) | `src/lib/db/queries.ts`, `src/app/api/sensor/route.ts` | CP-30 (kini 2–3 query; belum dicoba di DB asli) |
 | R7 | [x] | BE | 🟡 Kunci sesi memakai password admin bila `AUTH_SECRET` kosong; logout tidak membatalkan token (12 jam) | `src/lib/security/auth.ts:23-25` | CP-31 (`AUTH_SECRET` wajib di Vercel; ganti password = semua sesi keluar; logout per-token tetap hanya hapus cookie) |
 | R8 | [x] | BE | 🟡 `handleRouteError` ikut menangkap error internal Next (`NEXT_PRERENDER_INTERRUPTED` di log build) | `src/lib/security/http.ts:25` | CP-32 |
-| R9 | [ ] | FE | 🟢 Kode tidak terpakai: `DashboardHeader`, `TDSMetricCard`, `VoltageCard`, `ui/Button`, `lib/utils/hydroCalc.ts`, `lib/utils/error.ts`, 3 tipe, 5 svg template, prop `targetTabName` | `src/`, `public/` | |
+| R9 | [x] | FE | 🟢 Kode tidak terpakai: `DashboardHeader`, `TDSMetricCard`, `VoltageCard`, `ui/Button`, `lib/utils/hydroCalc.ts`, `lib/utils/error.ts`, 3 tipe, 5 svg template, prop `targetTabName` | `src/`, `public/` | CP-33 (README masih menyebut file lama; prop `onDiscardAndLeave` belum dihapus) |
 | R10 | [ ] | — | 🟢 `npm run lint` gagal (511 error) karena folder `.preview-v2/` tidak diabaikan ESLint | `eslint.config.mjs` | |
 
 Catatan kecil (belum dijadikan temuan): `lang="en"` padahal konten bahasa Indonesia; `maximumScale: 1` membuat halaman tidak bisa di-zoom di HP.

@@ -22,22 +22,3 @@ export interface SystemControl {
   last_dosing_at?: string;
   updated_at?: string;
 }
-
-export interface DashboardData {
-  latestLog: SensorLog | null;
-  history: SensorLog[];
-  control: SystemControl;
-  isLive: boolean;
-}
-
-export type SolutionStatus = 'rendah' | 'optimal' | 'tinggi';
-
-export interface CalibrationParams {
-  calibrationFactor: number;
-  calibrationSlope: number;
-  calibrationOffset: number;
-  emaAlpha: number;
-  temperature: number;
-  relayPin: number;
-  tdsPin: number;
-}

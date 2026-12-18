@@ -23,6 +23,20 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-33 · Hapus kode dan file yang tidak dipakai  —  18 Des 2026
+- Temuan     : R9 (audit ulang)
+- Izin dari  : user, "Ya, kerjakan R9" → "Ya, commit lokal"
+- File diubah:
+  - Dihapus: `src/components/dashboard/DashboardHeader.tsx`, `TDSMetricCard.tsx`, `VoltageCard.tsx`, `src/components/ui/Button.tsx`, `src/lib/utils/hydroCalc.ts`, `src/lib/utils/error.ts`, `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`
+  - Diubah: `src/lib/types/hidroponik.ts` (tipe `DashboardData`, `SolutionStatus`, `CalibrationParams` dihapus), `src/components/control/UnsavedChangesModal.tsx` + `src/app/page.tsx` (prop `targetTabName` dihapus)
+- Apa yang berubah: Hanya kode yang tidak di-import / tidak dipakai di mana pun yang dihapus. Tampilan dan perilaku web tidak berubah. `Badge.tsx` dan `Card.tsx` tetap (masih dipakai).
+- Cara dicek : pencarian ulang di `src`, `tests`, `arduino`, `next.config.ts` (tidak ada pemakai); `tsc` bersih; lint `src` 0 error (peringatan 7 → 6); `npm test` 16 lulus; `next build` lolos.
+- Catatan     : README masih menyebut file yang dihapus (README usang, sengaja belum dirapikan). Prop `onDiscardAndLeave` di `UnsavedChangesModal` juga tidak dipakai di dalam pop-up, belum dihapus (di luar usulan).
+- Commit     : commit "chore: CP-33 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-32 · handleRouteError meneruskan error internal Next.js  —  18 Des 2026
 - Temuan     : R8 (audit ulang)
 - Izin dari  : user, "Ya, kerjakan R8" → "Ya, commit lokal"
