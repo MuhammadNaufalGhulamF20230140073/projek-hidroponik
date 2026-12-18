@@ -5,6 +5,13 @@ Batalkan: `git revert <hash>` · Lihat: `git show <hash>`
 
 ---
 
+### UI-04 · Bilah bawah HP (A) — 18 Des 2026
+- Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
+- File diubah: `src/components/layout/BottomNav.tsx` (baru), `src/app/page.tsx`
+- Apa yang berubah: Di layar < 768px ada bilah bawah 3 menu (Ringkasan, Pompa, Riwayat) dengan jarak aman garis home iPhone. Pindah menu tetap lewat handleSelectTab, jadi pop-up belum-disimpan / mode manual / offline tetap muncul. Titik merah di menu Pompa saat mode manual. Konten diberi ruang bawah agar tidak tertutup bilah.
+- Cara dicek : lint 0 error, tsc lolos; 375px: klik Riwayat → aria-current pindah, konten tidak tertutup
+- Status push: belum
+
 ### UI-03 · Header baru (termasuk UI-02) — 18 Des 2026
 - Izin dari  : user, "kerjaksan semua gas" (izin borongan UI-00..UI-10)
 - File diubah: `src/components/layout/navItems.ts` (baru), `src/components/layout/AppHeader.tsx` (baru), `src/app/page.tsx`

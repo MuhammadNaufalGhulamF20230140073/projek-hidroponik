@@ -18,7 +18,7 @@ Status: `[ ]` belum · `[~]` dikerjakan · `[x]` selesai · `[-]` tidak dikerjak
 | UI-01 | [x] | Dasar tampilan: font Geist, safe area, token warna, animasi |
 | UI-02 | [x] | Header dipindah ke `AppHeader.tsx` (digabung dengan UI-03 dalam satu commit karena markup lama langsung diganti) |
 | UI-03 | [x] | Header baru satu baris; chip jeda hanya tablet ke atas |
-| UI-04 | [ ] | **A** Bilah bawah HP |
+| UI-04 | [x] | **A** Bilah bawah HP |
 | UI-05 | [ ] | **B** Drawer jadi menu sekunder |
 | UI-06 | [ ] | **C** Tab segmented tablet |
 | UI-07 | [ ] | Sidebar tetap desktop |
