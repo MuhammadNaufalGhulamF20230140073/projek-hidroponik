@@ -41,7 +41,7 @@ Bagian: **FE** = Frontend · **BE** = Backend (API/database) · **FW** = Firmwar
 | 13 | [x] | FW | ESP32 tidak memeriksa sertifikat HTTPS (`setInsecure`) | `esp32_hidroponik.ino:118` | CP-17 (firmware perlu Verify & upload, cek `[HTTP] Sukses (200)` di Serial Monitor) |
 | 14 | [x] | BE | Detail error mentah dikirim ke browser; `/api/init-db` terbuka untuk publik | `src/app/api/*`, `src/lib/db/queries.ts:105` | CP-06 (`/api/control`, `/api/init-db` khusus admin) + CP-08 (`/api/sensor`, `/api/history`) + CP-18 (daftar nama env var dihapus dari respons `initDatabase`) |
 | 15 | [x] | BE | Logika cooldown/siklus belum punya test | `src/app/api/sensor/route.ts` | CP-19 (`npm test`; 1 temuan baru dicatat di bawah) |
-| 15a | [ ] | BE | **Temuan baru dari test:** "dosing selesai" tanpa "dosing mulai" → ESP32 menerima `in_cooldown: true` dengan sisa 0 detik | `src/lib/cooldown.ts` (`planCooldownOnReport`) | |
+| 15a | [x] | BE | **Temuan baru dari test:** "dosing selesai" tanpa "dosing mulai" → ESP32 menerima `in_cooldown: true` dengan sisa 0 detik | `src/lib/cooldown.ts` (`planCooldownOnReport`) | CP-20 |
 
 ## 🟢 Nice to have (merapikan)
 

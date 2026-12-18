@@ -125,12 +125,20 @@ export function planCooldownOnReport(control: CooldownControl, report: DeviceRep
 
   // 2. Dosing otomatis selesai = 1 siklus
   if (pumpJustFinished) {
+    // Laporan "mulai" tidak pernah diterima (mis. kiriman hilang): periode dimulai sekarang,
+    // jadi sisa waktu dihitung penuh (dulu terbaca 0 detik, temuan 15a)
+    const startsNewWindow = windowStartMs === 0;
+    if (startsNewWindow) {
+      windowStartMs = nowMs;
+      elapsed = 0;
+    }
+
     const newCycles = currentCycles + 1;
     currentCycles = newCycles;
     updates.push({
       cycle_count: newCycles,
       last_dosing_at: nowIso,
-      ...(windowStartMs === 0 ? { window_started_at: nowIso } : {}),
+      ...(startsNewWindow ? { window_started_at: nowIso } : {}),
     });
 
     if (newCycles >= maxCycles) {

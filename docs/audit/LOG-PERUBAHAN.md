@@ -23,6 +23,17 @@ Cara melihat isi satu checkpoint: `git show <hash>`
 
 ---
 
+### CP-20 · Sisa waktu cooldown penuh saat "mulai" tidak diterima  —  18 Des 2026
+- Temuan     : 15a (ditemukan lewat test CP-19)
+- Izin dari  : user, "Perbaiki 15a" lalu "Ya, commit lokal"
+- File diubah: `src/lib/cooldown.ts`, `tests/cooldown.test.mjs`
+- Apa yang berubah: Jika laporan "dosing selesai" datang tanpa laporan "dosing mulai" sebelumnya, periode cooldown dianggap mulai saat itu, sehingga sisa waktu yang dikirim ke ESP32 penuh (mis. 3600 detik), bukan 0. Isi database tidak berubah (periode memang sudah dicatat mulai saat itu). Test todo diganti test sungguhan.
+- Cara dicek : Test baru gagal sebelum perbaikan (diharapkan 3600, ternyata 0). Setelah perbaikan `npm test` 16 lulus, 0 gagal, 0 todo. Skenario 34 langkah vs perilaku lama: hanya langkah S3 yang berubah (sisa 0 → 3600), lainnya identik. `tsc` bersih; lint kedua file bersih.
+- Commit     : commit "fix(cooldown): CP-20 ..." (lokal)
+- Status push: belum
+
+---
+
 ### CP-19 · Logika cooldown dipisah + test otomatis  —  18 Des 2026
 - Temuan     : #15
 - Izin dari  : user, "Lanjut ke #15" → pilih "Node bawaan, tanpa paket" → "Ya, commit lokal"

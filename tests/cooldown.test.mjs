@@ -113,9 +113,12 @@ test('data lama tanpa window_started_at: periode dihitung dari last_dosing_at', 
   assert.equal(plan.remainingSeconds, 50 * 60);
 });
 
-test.todo(
-  'dosing selesai tanpa laporan mulai sebelumnya: sisa waktu seharusnya penuh, saat ini terbaca 0 (diduga bug, belum diperbaiki)'
-);
+test('dosing selesai tanpa laporan mulai sebelumnya: periode baru dimulai dengan sisa waktu penuh (15a)', () => {
+  const plan = planCooldownOnReport(control(), report({ dosingCompleted: true }), T0);
+  assert.deepEqual(plan.updates, [{ cycle_count: 1, last_dosing_at: iso(T0), window_started_at: iso(T0) }]);
+  assert.equal(plan.inCooldown, true);
+  assert.equal(plan.remainingSeconds, 60 * 60); // dulu terbaca 0 detik
+});
 
 test('status dashboard: terkunci dengan sisa waktu', () => {
   const status = getCooldownStatus(control({ cycle_count: 1, window_started_at: iso(T0) }), T0 + min(30) + 3000);
