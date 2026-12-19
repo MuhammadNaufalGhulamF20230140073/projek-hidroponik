@@ -18,11 +18,11 @@ export function BrandBlock() {
     <div className="flex items-center gap-3 min-w-0">
       <img
         src={LOGO_SRC}
-        alt="Logo Bagasi Hidroponik"
+        alt="Logo Bagasi NutriFlow"
         className="h-10 w-10 shrink-0 rounded-xl object-cover ring-2 ring-leaf-400/70 shadow-sm"
       />
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold tracking-tight text-white">Bagasi Hidroponik</p>
+        <p className="truncate text-sm font-bold tracking-tight text-white">Bagasi NutriFlow</p>
         <p className="truncate text-xs font-medium text-leaf-300">Sistem nutrisi otomatis</p>
       </div>
     </div>

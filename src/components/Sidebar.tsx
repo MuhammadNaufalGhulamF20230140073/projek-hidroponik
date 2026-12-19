@@ -121,7 +121,7 @@ export function Sidebar({
             onRefresh={onRefresh}
             isRefreshing={isRefreshing}
           />
-          <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi Hidroponik</p>
+          <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi NutriFlow</p>
         </div>
       </aside>
     </div>

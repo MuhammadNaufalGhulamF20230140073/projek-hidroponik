@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Bagasi Hidroponik - Pemantauan Nutrisi & Pompa Otomatis",
+  title: "Bagasi NutriFlow - Pemantauan Nutrisi & Pompa Otomatis",
   description: "Sistem Pemantauan Kadar Nutrisi (TDS) dan Kontrol Pompa Hidroponik Berbasis IoT",
 };
 

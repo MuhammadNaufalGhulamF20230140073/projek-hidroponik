@@ -89,7 +89,7 @@ export function AppHeader({
             {page.title}
           </h1>
           <p className="truncate text-[11px] leading-tight text-zinc-500 lg:text-xs">
-            <span className="lg:hidden">Bagasi Hidroponik</span>
+            <span className="lg:hidden">Bagasi NutriFlow</span>
             <span className="hidden lg:inline">{page.desc}</span>
           </p>
         </div>

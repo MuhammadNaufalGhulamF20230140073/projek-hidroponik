@@ -51,7 +51,7 @@ export function DesktopSidebar({
 
       <div className="border-t border-white/10 px-3 py-3">
         <AccountRow adminAuthConfigured={adminAuthConfigured} isAdmin={isAdmin} onAdminClick={onAdminClick} />
-        <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi Hidroponik · IoT Dashboard</p>
+        <p className="px-3 pt-3 text-[11px] text-white/50">&copy; 2026 Bagasi NutriFlow · IoT Dashboard</p>
       </div>
     </aside>
   );
